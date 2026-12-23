@@ -37,8 +37,9 @@ class PageInspector(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
-        if attr.get("src"):
-            self.sources.append(attr["src"])
+        for src_attr in ("src", "data-src-en", "data-src-ru"):
+            if attr.get(src_attr):
+                self.sources.append(attr[src_attr])
         if tag == "a":
             self.anchors.append(attr)
         elif tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
@@ -71,11 +72,11 @@ class PageInspector(HTMLParser):
 
 
 class I18nCollector(HTMLParser):
-    """Collects the English fallback text of elements marked with data-i18n / data-i18n-html."""
+    """Collects the English fallback text of elements marked with data-i18n / data-i18n-html / data-i18n-alt."""
 
     def __init__(self):
         super().__init__()
-        self.keys = {"text": [], "html": [], "aria": []}
+        self.keys = {"text": [], "html": [], "aria": [], "alt": []}
         self.texts = {}
         self._stack = []
 
@@ -87,6 +88,10 @@ class I18nCollector(HTMLParser):
             self.keys["html"].append(attr["data-i18n-html"])
         if "data-i18n-aria-label" in attr:
             self.keys["aria"].append(attr["data-i18n-aria-label"])
+        if "data-i18n-alt" in attr:
+            self.keys["alt"].append(attr["data-i18n-alt"])
+            if "alt" in attr:
+                self.texts.setdefault(attr["data-i18n-alt"], set()).add(" ".join(attr["alt"].split()))
         if tag in {"img", "meta", "link", "source", "br", "input", "path", "rect", "circle", "ellipse"}:
             return
         self._stack.append([attr.get("data-i18n") or attr.get("data-i18n-html"), ""])
@@ -133,6 +138,9 @@ class VPNSentinelSiteTests(unittest.TestCase):
             "fonts/onest-latin-wght-normal.woff2", "fonts/onest-cyrillic-wght-normal.woff2",
             "fonts/jetbrains-mono-latin-wght-normal.woff2", "fonts/jetbrains-mono-cyrillic-wght-normal.woff2",
             "assets/favicon.svg", "assets/icon-192.png", "assets/icon-512.png", "assets/og-poster.png",
+            "assets/ui-popover-protected-en.png", "assets/ui-popover-protected-ru.png",
+            "assets/ui-popover-blocked-en.png", "assets/ui-popover-blocked-ru.png",
+            "assets/ui-settings-en.png", "assets/ui-settings-ru.png",
         ]:
             self.assertTrue((SITE_DIR / relative).is_file(), f"Missing required site file: {relative}")
 
@@ -199,14 +207,14 @@ class VPNSentinelSiteTests(unittest.TestCase):
 
     def test_every_translation_key_exists_in_both_languages(self):
         dictionary = load_dictionary()
-        self.assertGreater(len(dictionary["en"]), 150)
+        self.assertGreater(len(dictionary["en"]), 180)
         self.assertEqual(set(dictionary["en"]), set(dictionary["ru"]))
         for language in ("en", "ru"):
             for key, value in dictionary[language].items():
                 self.assertTrue(value, f"{language}.{key} is empty")
         collector = I18nCollector()
         collector.feed(read("index.html"))
-        used = set(collector.keys["text"] + collector.keys["html"] + collector.keys["aria"])
+        used = set(collector.keys["text"] + collector.keys["html"] + collector.keys["aria"] + collector.keys["alt"])
         missing = used - set(dictionary["en"])
         self.assertFalse(missing, f"Keys used in HTML but missing from i18n.js: {sorted(missing)}")
 
@@ -214,9 +222,10 @@ class VPNSentinelSiteTests(unittest.TestCase):
         dictionary = load_dictionary()
         app = read("js/app.js")
         keys = set(re.findall(r"\bt\('(\w+)'\)", app))
-        for scene in ("Ok", "Leak", "Hold", "Pause"):
+        for scene in ("Ok", "Leak", "Hold", "Disabled"):
             self.assertIn(f"key: '{scene}'", app)
             keys |= {f"scn{scene}Chip", f"scn{scene}Title", f"scn{scene}Body"}
+        keys |= {"scnLeakBubble", "scnDisabledBubble"}
         steps = [int(i) for i in re.findall(r'class="step" data-i="(\d+)"', read("index.html"))]
         self.assertEqual(steps, list(range(7)))
         self.assertEqual(len(re.findall(r"\{ glyph: '\w+', clock: '\d\d:\d\d'", app)), len(steps))
@@ -228,7 +237,6 @@ class VPNSentinelSiteTests(unittest.TestCase):
             for i in steps:
                 for row in dictionary[language][f"pop{i}Rows"].split("|"):
                     self.assertEqual(row.count("="), 1, f"{language}.pop{i}Rows")
-            self.assertIn("{t}", dictionary[language]["scnPauseBubble"])
 
     def test_english_html_fallback_matches_dictionary(self):
         dictionary = load_dictionary()["en"]
@@ -250,7 +258,7 @@ class VPNSentinelSiteTests(unittest.TestCase):
         self.assertNotIn("aria-current", languages["ru"])
         app = read("js/app.js")
         self.assertIn("new URLSearchParams(location.search).get('lang')", app)
-        self.assertIn("'vpnsentinel-language'", app)
+        self.assertIn("'tunnelwhisper-language'", app)
         website = json.loads(page().json_ld_blocks[0])["@graph"][0]
         self.assertEqual(website["inLanguage"], ["en", "ru"])
 
@@ -262,16 +270,18 @@ class VPNSentinelSiteTests(unittest.TestCase):
         try_section = html.split('id="try"', 1)[1]
         self.assertLess(try_section.index('data-release="demo"'), try_section.index('data-i18n="tryWarn"'))
         dictionary = load_dictionary()
-        self.assertIn("doesn’t work yet", dictionary["en"]["statusText"])
-        self.assertIn("пока не работает", dictionary["ru"]["statusText"])
+        self.assertIn("UNPROVEN", dictionary["en"]["statusText"])
+        self.assertIn("UNPROVEN", dictionary["ru"]["statusText"])
+        self.assertIn("UNPROVEN", dictionary["en"]["sceneNote"])
+        self.assertIn("UNPROVEN", dictionary["ru"]["sceneNote"])
 
     def test_traffic_scene_controls(self):
         html = read("index.html")
-        self.assertEqual(re.findall(r'data-scn="(\w+)"', html), ["ok", "leak", "hold", "pause"])
+        self.assertEqual(re.findall(r'data-scn="(\w+)"', html), ["ok", "leak", "hold", "disabled"])
         for element_id in ["r-tunnel", "r-direct", "r-blocked", "r-lan", "gate", "pipe", "toast", "verdict-title"]:
             self.assertIn(f'id="{element_id}"', html)
 
-    def test_download_links_follow_latest_release(self):
+    def test_download_links_pin_verified_archives(self):
         inspector = page()
         by_kind = {a["data-release"]: a for a in inspector.anchors if "data-release" in a}
         for kind, filename in {
@@ -285,9 +295,8 @@ class VPNSentinelSiteTests(unittest.TestCase):
         self.assertIn('<span data-release="label">0.1.0 (1)</span>', html)
         self.assertIn(DEMO_SHA, html)
         self.assertIn(EXPERIMENT_SHA, html)
-        app = read("js/app.js")
-        self.assertIn("const REPO = 'dvoineu/VPNSentinel';", app)
-        self.assertIn("api.github.com/repos/${REPO}/releases/latest", app)
+        self.assertNotIn("releases/latest", read("js/app.js"))
+        self.assertIn("SentinelApp 1.0 (build 1)", html)
         graph = json.loads(inspector.json_ld_blocks[0])["@graph"]
         software = next(item for item in graph if item["@type"] == "SoftwareApplication")
         self.assertEqual(software["downloadUrl"], by_kind["demo"]["href"])
@@ -313,7 +322,7 @@ class VPNSentinelSiteTests(unittest.TestCase):
 
     def test_manifest_valid(self):
         manifest = json.loads(read("site.webmanifest"))
-        self.assertEqual(manifest["short_name"], "VPN Sentinel")
+        self.assertEqual(manifest["short_name"], "Tunnel Whisper")
         self.assertEqual(manifest["lang"], "en")
         self.assertGreaterEqual(len(manifest["icons"]), 3)
 
@@ -333,6 +342,21 @@ class VPNSentinelSiteTests(unittest.TestCase):
         for url in re.findall(r'url\("([^"]+)"\)', read("css/tokens.css")):
             self.assertTrue((css_dir / url).resolve().is_file(), url)
         self.assertRegex(read("js/app.js"), r"import \{ I18N, SUPPORTED_LANGUAGES \} from './i18n\.js(\?v=\d+)?';")
+
+    def test_release_sections_and_interactive_controls(self):
+        html = read("index.html")
+        for section_id in ("capabilities", "interface", "security", "whats-new", "rules", "status", "try", "faq"):
+            self.assertIn(f'id="{section_id}"', html)
+        self.assertEqual(len(re.findall(r'role="tab"', html)), 4)
+        self.assertEqual(len(re.findall(r'role="tabpanel"', html)), 4)
+        self.assertEqual(re.findall(r'data-probe="(\w+)"', html), ["nas", "printer", "airdrop", "drop"])
+        self.assertIn('id="scroll-progress"', html)
+        self.assertIn('id="copy-verify"', html)
+        self.assertIn("macOS 14.0+", html)
+        self.assertIn("macOS 26", html)
+        self.assertIn("0.6.7 (build 35)", html)
+        self.assertIn("v0.6.7-build.35", html)
+        self.assertGreaterEqual(page().details_names.count("faq"), 8)
 
 
 if __name__ == "__main__":

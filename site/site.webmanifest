@@ -1,6 +1,6 @@
 {
-  "name": "VPN Sentinel — a sentinel for your Mac’s direct internet exit",
-  "short_name": "VPN Sentinel",
+  "name": "Tunnel Whisper — a guard for your Mac’s direct internet exit",
+  "short_name": "Tunnel Whisper",
   "description": "A macOS menu bar utility designed to keep the direct internet exit closed when your VPN or proxy drops.",
   "start_url": "./",
   "display": "standalone",

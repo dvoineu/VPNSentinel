@@ -1,70 +1,17 @@
-/* VPN Sentinel website. No dependencies, no third-party requests except the
- * optional GitHub releases lookup that keeps download links current. */
-import { I18N, SUPPORTED_LANGUAGES } from './i18n.js?v=3';
+import { I18N, SUPPORTED_LANGUAGES } from './i18n.js?v=6';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LANG_KEY = 'vpnsentinel-language';
-const THEME_KEY = 'vpnsentinel-theme';
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const isReducedMotion = () => reducedMotionQuery.matches;
+const LANG_KEY = 'tunnelwhisper-language';
+const THEME_KEY = 'tunnelwhisper-theme';
 
 const store = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } },
+  remove(key) { try { localStorage.removeItem(key); } catch { /* storage unavailable */ } },
 };
-
-/* ---------- Release (links work without JS; refreshed from GitHub) ---------- */
-
-const REPO = 'dvoineu/VPNSentinel';
-const RELEASE_CACHE_KEY = 'vpnsentinel-latest-release';
-const release = { version: '0.1.0', build: '1' };
-
-function parseRelease(data) {
-  const match = /^v(\d+(?:\.\d+)*)-build\.(\d+)$/.exec(data.tag_name || '');
-  if (!match || !Array.isArray(data.assets)) return null;
-  const [, version, build] = match;
-  const asset = (name) => data.assets.find((entry) => entry.name === name)?.browser_download_url;
-  const links = {
-    demo: asset('VPN-Sentinel-Demo.zip'),
-    experiment: asset('VPN-Sentinel-Experiment.zip'),
-    install: asset('INSTALL.txt'),
-    checksums: asset('SHA256SUMS'),
-  };
-  if (!Object.values(links).every(Boolean)) return null;
-  return { version, build, links };
-}
-
-function applyRelease(info) {
-  if (!info) return;
-  release.version = info.version;
-  release.build = info.build;
-  Object.entries(info.links).forEach(([kind, url]) => {
-    $$(`[data-release="${kind}"]`).forEach((a) => { a.href = url; });
-  });
-  $$('[data-release="label"]').forEach((el) => { el.textContent = `${release.version} (${release.build})`; });
-}
-
-async function loadLatestRelease() {
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(RELEASE_CACHE_KEY) || 'null');
-    if (cached && Date.now() - cached.at < 3600 * 1000) { applyRelease(cached.info); return; }
-  } catch { /* no storage */ }
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-      headers: { Accept: 'application/vnd.github+json' },
-      signal: controller.signal,
-      referrerPolicy: 'no-referrer',
-    });
-    clearTimeout(timer);
-    if (!response.ok) return;
-    const info = parseRelease(await response.json());
-    if (!info) return;
-    try { sessionStorage.setItem(RELEASE_CACHE_KEY, JSON.stringify({ at: Date.now(), info })); } catch { /* no storage */ }
-    applyRelease(info);
-  } catch { /* offline or rate limited: keep the links from the HTML */ }
-}
 
 /* ---------- Language ---------- */
 
@@ -88,7 +35,12 @@ function applyLanguage(next) {
   $('meta[name="description"]')?.setAttribute('content', t('metaDescription'));
   $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
-  $$('[data-i18n-aria-label]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)));
+  $$('[data-i18n-aria-label]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)); });
+  $$('[data-i18n-alt]').forEach((el) => { el.setAttribute('alt', t(el.dataset.i18nAlt)); });
+  $$('img[data-src-en][data-src-ru]').forEach((img) => {
+    const targetSrc = lang === 'ru' ? img.dataset.srcRu : img.dataset.srcEn;
+    if (targetSrc && img.getAttribute('src') !== targetSrc) img.setAttribute('src', targetSrc);
+  });
   $$('[data-language]').forEach((a) => {
     if (a.dataset.language === lang) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
@@ -105,29 +57,85 @@ $$('[data-language]').forEach((a) => a.addEventListener('click', (event) => {
   applyLanguage(a.dataset.language);
 }));
 
-/* ---------- Theme, header, reveal ---------- */
+/* ---------- Dark mode toggle (meta color-scheme + system undo + cross-tab sync) ---------- */
 
 const root = document.documentElement;
+const colorSchemeMeta = $('meta[name="color-scheme"]');
+
+function applyThemeOverride(value) {
+  if (value === 'light' || value === 'dark') {
+    root.dataset.theme = value;
+    if (colorSchemeMeta) colorSchemeMeta.content = value;
+  } else {
+    delete root.dataset.theme;
+    if (colorSchemeMeta) colorSchemeMeta.content = 'light dark';
+  }
+}
+
 $('#theme')?.addEventListener('click', () => {
-  const dark = root.dataset.theme
-    ? root.dataset.theme === 'dark'
-    : matchMedia('(prefers-color-scheme: dark)').matches;
-  root.dataset.theme = dark ? 'light' : 'dark';
-  store.set(THEME_KEY, root.dataset.theme);
+  const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const systemScheme = systemDark ? 'dark' : 'light';
+  const renderedScheme = root.dataset.theme === 'dark' || root.dataset.theme === 'light'
+    ? root.dataset.theme
+    : systemScheme;
+  const target = renderedScheme === 'dark' ? 'light' : 'dark';
+  if (target === systemScheme) {
+    store.remove(THEME_KEY);
+    applyThemeOverride(null);
+  } else {
+    store.set(THEME_KEY, target);
+    applyThemeOverride(target);
+  }
 });
 
+addEventListener('storage', (event) => {
+  if (event.key === THEME_KEY) applyThemeOverride(event.newValue);
+});
+
+/* ---------- Header scroll state, scroll progress & reveal fallbacks ---------- */
+
 const header = $('#top');
-const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 8);
+const progressBar = $('#scroll-progress');
+const nativeScrollProgress = typeof CSS !== 'undefined' && CSS.supports('animation-timeline', 'scroll()');
+const nativeViewReveal = typeof CSS !== 'undefined' && CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+
+const onScroll = () => {
+  header?.classList.toggle('is-scrolled', scrollY > 8);
+  if (progressBar && !nativeScrollProgress && !isReducedMotion()) {
+    const scrollable = document.documentElement.scrollHeight - innerHeight;
+    const ratio = scrollable > 0 ? Math.min(1, Math.max(0, scrollY / scrollable)) : 0;
+    progressBar.style.transform = `scaleX(${ratio})`;
+  }
+};
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.reveal').forEach((el) => io.observe(el));
-} else {
-  $$('.reveal').forEach((el) => el.classList.add('is-in'));
+if (!nativeViewReveal) {
+  if ('IntersectionObserver' in window && !isReducedMotion()) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    $$('.reveal').forEach((el) => io.observe(el));
+  } else {
+    $$('.reveal').forEach((el) => el.classList.add('is-in'));
+  }
+}
+
+/* ---------- Navigation scrollspy ---------- */
+
+function setupScrollSpy() {
+  const navLinks = $$('.nav a[href^="#"], .mobile-nav a[href^="#"]');
+  const ids = [...new Set(navLinks.map((a) => a.getAttribute('href').slice(1)))];
+  const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+  const setCurrent = (id) => {
+    navLinks.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === `#${id}`));
+  };
+  const spy = new IntersectionObserver((entries) => {
+    const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+    if (visible[0]) setCurrent(visible[0].target.id);
+  }, { rootMargin: '-28% 0px -55% 0px', threshold: [0.1, 0.4] });
+  sections.forEach((s) => spy.observe(s));
 }
 
 /* ---------- Traffic scene ---------- */
@@ -137,14 +145,14 @@ const SCENES = {
     route: 'r-tunnel', color: 'var(--tunnel)', lamp: 'var(--tunnel)', chip: 'chip-tunnel' },
   leak: { key: 'Leak', glyph: 'off', gate: 'hidden', pipe: 'broken', main: 'on-leak', up: '', direct: 'on-leak',
     route: 'r-direct', color: 'var(--leak)', lamp: 'var(--tunnel)', chip: 'chip-leak',
-    bubble: { bg: 'var(--leak)', fg: '#fff' } },
+    bubble: { bg: 'var(--leak)', fg: '#fff', textKey: 'scnLeakBubble' } },
   hold: { key: 'Hold', glyph: 'lost', gate: 'closed', pipe: 'broken', main: '', up: '', direct: '',
     route: 'r-blocked', color: 'var(--ink-3)', lamp: 'var(--paper-2)', chip: 'chip-hold', toast: true },
-  pause: { key: 'Pause', glyph: 'pause', gate: 'open', pipe: 'idle', main: 'on-pause', up: '', direct: 'on-pause',
+  disabled: { key: 'Disabled', glyph: 'disabled', gate: 'open', pipe: 'idle', main: 'on-pause', up: '', direct: 'on-pause',
     route: 'r-direct', color: 'var(--pause)', lamp: 'var(--pause)', chip: 'chip-pause',
-    bubble: { bg: 'var(--pause)', fg: '#16161B', timer: true } },
+    bubble: { bg: 'var(--pause)', fg: '#16161B', textKey: 'scnDisabledBubble' } },
 };
-const ORDER = ['ok', 'leak', 'hold', 'pause'];
+const ORDER = ['ok', 'leak', 'hold', 'disabled'];
 
 function setupScene() {
   const svg = $('svg.net');
@@ -154,6 +162,7 @@ function setupScene() {
   $$('path[id^="r-"]', svg).forEach((p) => { routes[p.id] = { el: p, len: p.getTotalLength() }; });
   const layer = $('#pkts');
   const bounce = $('#bounce');
+  const bounce2 = $('#bounce-2');
   const buttons = $$('.seg button');
   const autoBtn = $('#autoplay');
   const bubbleText = $('#bubble-text');
@@ -162,17 +171,12 @@ function setupScene() {
   let spawnAcc = 0;
   let lanAcc = 0;
   let bounceT = 1;
-  let pauseStart = performance.now();
-  let auto = !reducedMotion;
+  let auto = !isReducedMotion();
   let autoTimer = null;
-  // On screen (IntersectionObserver) and tab visibility are tracked separately and
-  // combined on every frame, so the scene resumes after the tab was hidden.
   let inView = true;
   const running = () => inView && !document.hidden;
 
   const cls = (el, base, extra) => el.setAttribute('class', extra ? `${base} ${extra}` : base);
-  const pauseText = (seconds) => t('scnPauseBubble').replace('{t}',
-    `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`);
 
   function fitBubble() {
     try {
@@ -212,7 +216,7 @@ function setupScene() {
     $('#verdict-title').textContent = t(`scn${s.key}Title`);
     $('#verdict-body').textContent = t(`scn${s.key}Body`);
     if (s.bubble) {
-      bubbleText.textContent = s.bubble.timer ? pauseText(900) : t('scnLeakBubble');
+      bubbleText.textContent = t(s.bubble.textKey);
       fitBubble();
     }
     autoBtn.textContent = t(auto ? 'autoplayOn' : 'autoplayOff');
@@ -243,26 +247,25 @@ function setupScene() {
       bubbleText.style.fill = s.bubble.fg;
     }
     $('#toast').classList.toggle('is-on', Boolean(s.toast));
-    pauseStart = performance.now();
     renderText();
     packets.forEach((p) => p.el.remove());
     packets = [];
-    if (reducedMotion) drawStatic();
+    if (isReducedMotion()) drawStatic();
   }
 
   let last = performance.now();
   function tick(now) {
     const dt = Math.min(now - last, 64);
     last = now;
-    if (running() && !reducedMotion) {
+    if (running() && !isReducedMotion()) {
       const s = SCENES[current];
       spawnAcc += dt;
       lanAcc += dt;
-      if (spawnAcc > (s.route === 'r-blocked' ? 420 : 240)) {
+      if (spawnAcc > (s.route === 'r-blocked' ? 400 : 230)) {
         spawnAcc = 0;
-        packets.push(makePacket(s.route, s.color, s.route === 'r-tunnel' ? 2100 : s.route === 'r-blocked' ? 900 : 1900));
+        packets.push(makePacket(s.route, s.color, s.route === 'r-tunnel' ? 2050 : s.route === 'r-blocked' ? 860 : 1850));
       }
-      if (lanAcc > 1100) { lanAcc = 0; packets.push(makePacket('r-lan', 'var(--ink-3)', 900)); }
+      if (lanAcc > 1080) { lanAcc = 0; packets.push(makePacket('r-lan', 'var(--ink-3)', 880)); }
       packets = packets.filter((p) => {
         p.t += dt / p.duration;
         if (p.t >= 1) {
@@ -274,18 +277,21 @@ function setupScene() {
         return true;
       });
       if (bounceT < 1) {
-        bounceT = Math.min(1, bounceT + dt / 420);
-        bounce.setAttribute('r', 4 + 16 * bounceT);
-        bounce.setAttribute('opacity', 1 - bounceT);
+        bounceT = Math.min(1, bounceT + dt / 460);
+        bounce.setAttribute('r', 4 + 17 * bounceT);
+        bounce.setAttribute('opacity', (1 - bounceT).toFixed(3));
+        if (bounce2) {
+          const b2 = Math.max(0, (bounceT - 0.16) / 0.84);
+          bounce2.setAttribute('r', 4 + 26 * b2);
+          bounce2.setAttribute('opacity', b2 > 0 ? ((1 - b2) * 0.55).toFixed(3) : '0');
+        }
       }
-      if (s.bubble?.timer) bubbleText.textContent = pauseText(Math.max(0, 900 - Math.floor((now - pauseStart) / 1000)));
     }
     requestAnimationFrame(tick);
   }
 
   function setAuto(on) {
     auto = on;
-    autoBtn.setAttribute('aria-pressed', String(on));
     autoBtn.textContent = t(on ? 'autoplayOn' : 'autoplayOff');
     clearInterval(autoTimer);
     if (on) {
@@ -308,14 +314,60 @@ function setupScene() {
   requestAnimationFrame(tick);
 }
 
-/* ---------- A day with Sentinel ---------- */
+/* ---------- Capabilities tabs (ARIA tablist + hidden="until-found" + beforematch) ---------- */
+
+function setupCapabilitiesTabs() {
+  const tablist = $('.cap-tablist');
+  if (!tablist) return;
+  const tabs = $$('[role="tab"]', tablist);
+  const panels = tabs.map((tab) => $(`[role="tabpanel"][aria-labelledby="${tab.id}"]`));
+
+  function selectTab(target, focusTab = false) {
+    tabs.forEach((tab, idx) => {
+      const active = tab === target;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.toggleAttribute('focusgroupstart', active);
+      const panel = panels[idx];
+      if (!panel) return;
+      if (active) {
+        panel.hidden = false;
+      } else {
+        panel.hidden = 'until-found';
+      }
+    });
+    target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (focusTab) target.focus();
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', (event) => {
+      let nextIdx = null;
+      if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIdx = 0;
+      else if (event.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx !== null) {
+        event.preventDefault();
+        selectTab(tabs[nextIdx], true);
+      }
+    });
+  });
+
+  panels.forEach((panel, idx) => {
+    panel?.addEventListener('beforematch', () => selectTab(tabs[idx]));
+  });
+}
+
+/* ---------- A day with Tunnel Whisper ---------- */
 
 const DAY = [
   { glyph: 'ok', clock: '09:05' },
   { glyph: 'lost', clock: '11:47' },
   { glyph: 'ok', clock: '11:48' },
-  { glyph: 'pause', clock: '14:30', ring: true },
-  { glyph: 'ok', clock: '14:45' },
+  { glyph: 'ok', clock: '14:30' },
+  { glyph: 'disabled', clock: '15:10' },
   { glyph: 'unknown', clock: '16:10', warn: true },
   { glyph: 'ok', clock: '18:20' },
 ];
@@ -340,13 +392,7 @@ function setupDay() {
     $('#day-glyph').dataset.state = d.glyph;
     $('#day-clock').textContent = d.clock;
     const head = el('div', 'pop-head');
-    if (d.ring) {
-      const ring = el('div', 'timer-ring');
-      ring.appendChild(el('span', '', '15:00'));
-      head.appendChild(ring);
-    } else {
-      head.insertAdjacentHTML('beforeend', glyphSvg(d.glyph));
-    }
+    head.insertAdjacentHTML('beforeend', glyphSvg(d.glyph));
     const titles = el('div');
     const title = el('div', 'pop-title', t(`pop${i}Title`));
     if (d.warn) title.style.color = 'var(--leak-text)';
@@ -363,6 +409,9 @@ function setupDay() {
   }
   listeners.push(() => show(active));
   show(0);
+  $$('.step').forEach((s) => {
+    s.addEventListener('click', () => show(Number(s.dataset.i)));
+  });
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) show(Number(e.target.dataset.i)); });
@@ -371,7 +420,116 @@ function setupDay() {
   }
 }
 
+/* ---------- Interactive rule precedence probe ---------- */
+
+const PROBES = {
+  nas: { target: 0, msgKey: 'probeMatchNas' },
+  printer: { target: 1, msgKey: 'probeMatchPrinter' },
+  airdrop: { target: 2, msgKey: 'probeMatchAirdrop' },
+  drop: { target: 4, msgKey: 'probeMatchDrop' },
+};
+
+function setupRuleProbe() {
+  const ladder = $('.ladder');
+  const buttons = $$('.probe-btn');
+  const output = $('#probe-result');
+  if (!ladder || !buttons.length || !output) return;
+  const rungs = $$('.rung', ladder);
+  let activeProbe = null;
+  let timers = [];
+
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+
+  function renderResult() {
+    output.textContent = activeProbe ? t(PROBES[activeProbe].msgKey) : t('probeIdle');
+  }
+
+  function runProbe(key) {
+    clearTimers();
+    if (activeProbe === key) {
+      activeProbe = null;
+      ladder.classList.remove('is-tracing');
+      rungs.forEach((r) => r.classList.remove('is-checking', 'is-matched'));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      renderResult();
+      return;
+    }
+    activeProbe = key;
+    const { target } = PROBES[key];
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.probe === key)));
+    ladder.classList.add('is-tracing');
+    rungs.forEach((r) => r.classList.remove('is-checking', 'is-matched'));
+
+    if (isReducedMotion()) {
+      rungs[target]?.classList.add('is-matched');
+      renderResult();
+      return;
+    }
+    for (let step = 0; step <= target; step += 1) {
+      timers.push(setTimeout(() => {
+        rungs.forEach((r) => r.classList.remove('is-checking'));
+        if (step < target) {
+          rungs[step]?.classList.add('is-checking');
+        } else {
+          rungs[target]?.classList.add('is-matched');
+          renderResult();
+        }
+      }, step * 115));
+    }
+  }
+
+  buttons.forEach((b) => b.addEventListener('click', () => runProbe(b.dataset.probe)));
+  listeners.push(renderResult);
+}
+
+/* ---------- Exclusive <details name="faq"> fallback for older browsers ---------- */
+
+if (!Object.hasOwn(HTMLDetailsElement.prototype, 'name')) {
+  document.addEventListener('toggle', (event) => {
+    const details = event.target;
+    if (!(details instanceof HTMLDetailsElement) || !details.open || !details.hasAttribute('name')) return;
+    const name = CSS.escape(details.getAttribute('name'));
+    for (const other of $$(`details[name="${name}"]`)) {
+      if (other !== details) other.open = false;
+    }
+  }, { capture: true });
+}
+
+/* ---------- Copy verification commands ---------- */
+
+function setupCopyButton() {
+  const btn = $('#copy-verify');
+  const code = $('#verify-code');
+  if (!btn || !code) return;
+  let resetTimer = null;
+
+  btn.addEventListener('click', async () => {
+    const text = code.textContent || '';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); } catch { /* noop */ }
+      area.remove();
+    }
+    btn.textContent = t('copiedBtn');
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { btn.textContent = t('copyBtn'); }, 1800);
+  });
+}
+
 setupScene();
+setupCapabilitiesTabs();
 setupDay();
+setupRuleProbe();
+setupScrollSpy();
+setupCopyButton();
 applyLanguage(detectLanguage());
-loadLatestRelease();

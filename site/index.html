@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>VPN Sentinel — a sentinel for your Mac’s direct internet exit</title>
-  <meta name="description" content="A macOS menu bar utility designed to keep the direct internet exit closed when your VPN or proxy drops. Early prototype, honest status.">
+  <title>Tunnel Whisper — a guard for your Mac’s direct internet exit</title>
+  <meta name="description" content="A macOS 14+ menu bar utility built on NetworkExtension to keep the direct internet exit closed when your VPN or proxy drops. Honest status, zero telemetry.">
   <meta name="author" content="Aliaksandr Dvoineu">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="color-scheme" content="light dark">
+  <script>document.documentElement.classList.remove('no-js');try{var t=localStorage.getItem('tunnelwhisper-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t}}catch(e){}</script>
   <meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111114" media="(prefers-color-scheme: dark)">
 
@@ -18,9 +19,9 @@
   <link rel="alternate" hreflang="x-default" href="https://dvoineu.github.io/VPNSentinel/">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="VPN Sentinel">
+  <meta property="og:site_name" content="Tunnel Whisper">
   <meta property="og:title" content="Your VPN dropped. Your internet didn’t.">
-  <meta property="og:description" content="VPN Sentinel is a macOS menu bar utility designed to keep the direct internet exit closed when your VPN or proxy drops.">
+  <meta property="og:description" content="Tunnel Whisper is a macOS 14+ menu bar utility designed to keep the direct internet exit closed when your VPN or proxy drops.">
   <meta property="og:url" content="https://dvoineu.github.io/VPNSentinel/">
   <meta property="og:image" content="https://dvoineu.github.io/VPNSentinel/assets/og-poster.png">
   <meta property="og:image:width" content="1280">
@@ -29,16 +30,15 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Your VPN dropped. Your internet didn’t.">
-  <meta name="twitter:description" content="A macOS menu bar sentinel for the direct internet exit. Early prototype, honest status.">
+  <meta name="twitter:description" content="A macOS 14+ menu bar utility for keeping the direct internet exit closed. Honest status, zero telemetry.">
   <meta name="twitter:image" content="https://dvoineu.github.io/VPNSentinel/assets/og-poster.png">
 
   <link rel="preload" href="./fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/tokens.css?v=3">
-  <link rel="stylesheet" href="./css/styles.css?v=3">
+  <link rel="stylesheet" href="./css/tokens.css?v=5">
+  <link rel="stylesheet" href="./css/styles.css?v=5">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="192x192" href="./assets/icon-192.png">
   <link rel="manifest" href="./site.webmanifest">
-  <script>document.documentElement.classList.remove('no-js');try{var t=localStorage.getItem('vpnsentinel-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 
   <script type="application/ld+json">
   {
@@ -48,32 +48,34 @@
         "@type": "WebSite",
         "@id": "https://dvoineu.github.io/VPNSentinel/#website",
         "url": "https://dvoineu.github.io/VPNSentinel/",
-        "name": "VPN Sentinel",
-        "description": "A macOS menu bar sentinel for the direct internet exit.",
+        "name": "Tunnel Whisper",
+        "description": "A macOS 14+ menu bar utility for keeping the direct internet exit closed.",
         "inLanguage": ["en", "ru"]
       },
       {
         "@type": "SoftwareApplication",
         "@id": "https://dvoineu.github.io/VPNSentinel/#software",
-        "name": "VPN Sentinel Demo",
+        "name": "Tunnel Whisper Demo",
         "operatingSystem": "macOS 26.0+",
         "applicationCategory": "SecurityApplication",
         "softwareVersion": "0.1.0 (1)",
         "url": "https://dvoineu.github.io/VPNSentinel/",
         "downloadUrl": "https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/VPN-Sentinel-Demo.zip",
-        "description": "Demonstration build of a planned macOS utility that keeps the direct internet exit closed outside a chosen VPN or proxy. The demo runs on synthetic data and does not block traffic.",
+        "description": "Demonstration build for macOS 26+ of a utility that keeps the direct internet exit closed outside a chosen VPN or proxy. The demo runs on synthetic data and does not block traffic.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       },
       {
         "@type": "FAQPage",
         "@id": "https://dvoineu.github.io/VPNSentinel/#faq",
         "mainEntity": [
-          { "@type": "Question", "name": "Does the current version protect against leaks?", "acceptedAnswer": { "@type": "Answer", "text": "No. Version 0.1 demonstrates the logic and verifies the build. Neither the demo nor the experimental build changes routes, DNS, VPN or filtering rules on your Mac. Blocking arrives after the mechanism passes external measurements." } },
-          { "@type": "Question", "name": "How is this different from my VPN’s kill switch?", "acceptedAnswer": { "@type": "Answer", "text": "A built-in kill switch depends on a specific client and goes away with it. Sentinel is designed as a separate utility: you choose the permitted connection, and it makes sure nothing bypasses it — even if you switch clients." } },
-          { "@type": "Question", "name": "Will it work with my VPN?", "acceptedAnswer": { "@type": "Answer", "text": "PureVPN and one more independent client are tested first, plus remote and local proxies (SOCKS5, HTTP CONNECT). “Works with any client” is not promised: every configuration has to be verified." } },
-          { "@type": "Question", "name": "What about my printer, NAS and AirPlay?", "acceptedAnswer": { "@type": "Answer", "text": "On a network you explicitly marked as trusted, local devices are reachable. Individual devices can be denied. On a new or public network, local access is closed until you decide otherwise." } },
-          { "@type": "Question", "name": "Why is the pause only 15 minutes?", "acceptedAnswer": { "@type": "Answer", "text": "So the direct exit can’t be opened “for a minute” and forgotten. The pause ends on its own, and also on network change or restart. One button brings protection back early." } },
-          { "@type": "Question", "name": "Why is there no green on this site?", "acceptedAnswer": { "@type": "Answer", "text": "Because the core idea of the project is that a green checkmark proves nothing. Colours in Sentinel only mean the state of the traffic path: blue is the tunnel, red is a direct exit or a problem, amber is a pause." } }
+          { "@type": "Question", "name": "Does the current version protect against leaks?", "acceptedAnswer": { "@type": "Answer", "text": "Overall leak protection remains UNPROVEN. The public demo simulates the interface. Build 35 still needs independent two-Mac traffic capture during VPN loss, restart, failover and network changes." } },
+          { "@type": "Question", "name": "How is this different from my VPN’s kill switch?", "acceptedAnswer": { "@type": "Answer", "text": "A built-in kill switch depends on a specific client and goes away with it. Tunnel Whisper is designed as a separate utility: you choose the permitted connection, and it makes sure nothing bypasses it — even if you switch clients." } },
+          { "@type": "Question", "name": "Will it work with my VPN or proxy?", "acceptedAnswer": { "@type": "Answer", "text": "Earlier builds were tested with PureVPN using IKEv2 over IPv4. Acceptance of build 35 with WireGuard, a second independent VPN client and local/remote proxies is pending." } },
+          { "@type": "Question", "name": "What about my printer, NAS, AirDrop and AirPlay?", "acceptedAnswer": { "@type": "Answer", "text": "On a network you explicitly marked as trusted, local devices and Local Servers are reachable and bound to that network’s L2/L3 gateway and interface MACs (so another 192.168.1.0/24 router never inherits trust). AirDrop & Apple P2P (awdl0/llw0) has a separate opt-in toggle restricted to IPv6 link-local traffic, individual devices can be denied with top priority, and LAN DNS 53/853 stays closed." } },
+          { "@type": "Question", "name": "Why is there no temporary pause button?", "acceptedAnswer": { "@type": "Answer", "text": "By design (ADR 0010), protection is strictly binary: Enable or Disable with explicit confirmation. Removing the 15-minute pause eliminates half-open states, while Trusted LAN, Local Servers and opt-in AirDrop cover legitimate local traffic without opening direct internet." } },
+          { "@type": "Question", "name": "Why is there no green on this site?", "acceptedAnswer": { "@type": "Answer", "text": "Because the core idea of the project is that a green checkmark proves nothing. Colours in Tunnel Whisper only mean the state of the traffic path: blue is the tunnel, red is a direct exit or an unconfirmed state, amber is a caution." } },
+          { "@type": "Question", "name": "Does Tunnel Whisper collect telemetry or send data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. The app sends zero analytics, crash reports or GeoIP requests. Proxy passwords live exclusively in macOS Keychain, local OSLog telemetry (TWLog) hashes IDs and redacts raw addresses, and the bounded journal stays local unless you manually export JSON." } },
+          { "@type": "Question", "name": "What if something blocks my internet and the app won’t open?", "acceptedAnswer": { "@type": "Answer", "text": "Open System Settings → Network → VPN & Filters and switch Tunnel Whisper off. macOS stops the filter immediately with zero internet connection required, without touching your VPN client, Wi-Fi, DNS or pf rules." } }
         ]
       }
     ]
@@ -81,11 +83,12 @@
   </script>
 </head>
 <body>
+<div class="scroll-progress" id="scroll-progress"></div>
 <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="#hero" aria-label="VPN Sentinel — home" data-i18n-aria-label="homeLabel">
+    <a class="brand" href="#hero" aria-label="Tunnel Whisper — home" data-i18n-aria-label="homeLabel">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
         <rect width="32" height="32" rx="8" fill="var(--ink)"/>
         <g transform="translate(4 4)" fill="var(--on-ink)">
@@ -95,12 +98,14 @@
           <circle cx="5.5" cy="4" r="2" fill="var(--tunnel)"/>
         </g>
       </svg>
-      VPN Sentinel
+      Tunnel Whisper
     </a>
     <nav class="nav" aria-label="Sections" data-i18n-aria-label="navLabel">
       <a href="#how" data-i18n="navHow">How it works</a>
-      <a href="#states" data-i18n="navStates">States</a>
-      <a href="#day" data-i18n="navDay">A day</a>
+      <a href="#capabilities" data-i18n="navCaps">Capabilities</a>
+      <a href="#interface" data-i18n="navInterface">Interface</a>
+      <a href="#whats-new" data-i18n="navWhatsNew">What’s new</a>
+      <a href="#security" data-i18n="navSecurity">Security</a>
       <a href="#status" data-i18n="navStatus">Status</a>
     </nav>
     <div class="top-actions">
@@ -108,12 +113,23 @@
         <a href="?lang=en" data-language="en" lang="en" hreflang="en" aria-current="true">EN</a>
         <a href="?lang=ru" data-language="ru" lang="ru" hreflang="ru">RU</a>
       </div>
-      <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme" data-i18n-aria-label="themeLabel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      <button class="icon-btn" id="theme" type="button" aria-label="Toggle color theme" data-i18n-aria-label="themeLabel">
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
       </button>
-      <a class="btn btn-ink btn-sm" href="#try"><span class="sm-hide" data-i18n="ctaTry">Try the demo</span><span class="sm-show" data-i18n="ctaTryShort">Demo</span></a>
+      <a class="btn btn-ink btn-sm" href="#try"><span class="sm-hide" data-i18n="ctaTry">Download</span><span class="sm-show" data-i18n="ctaTryShort">Get</span></a>
     </div>
   </div>
+  <nav class="mobile-nav" aria-label="Sections" data-i18n-aria-label="navLabel">
+    <div class="mobile-nav-inner">
+      <a href="#how" data-i18n="navHow">How it works</a>
+      <a href="#capabilities" data-i18n="navCaps">Capabilities</a>
+      <a href="#interface" data-i18n="navInterface">Interface</a>
+      <a href="#whats-new" data-i18n="navWhatsNew">What’s new</a>
+      <a href="#security" data-i18n="navSecurity">Security</a>
+      <a href="#status" data-i18n="navStatus">Status</a>
+    </div>
+  </nav>
 </header>
 
 <main id="main">
@@ -123,18 +139,25 @@
     <div class="hero-head">
       <h1 class="display"><span data-i18n="heroLine1">Your VPN dropped.</span><span class="line2" data-i18n="heroLine2">Your internet didn’t.</span></h1>
       <div class="hero-side">
-        <p class="lead" data-i18n="heroLead">When a VPN or proxy drops, macOS quietly sends traffic straight out. VPN Sentinel is a sentinel in your menu bar, built to keep that direct exit closed — and to tell you once that the channel is gone.</p>
+        <p class="lead" data-i18n="heroLead">When a VPN or proxy drops, macOS quietly sends traffic straight out. Tunnel Whisper lives in your menu bar, built to keep that direct exit closed — and to tell you once that the channel is gone.</p>
         <div class="hero-act">
           <div class="hero-cta">
-            <a class="btn btn-ink" href="#how" data-i18n="heroCtaHow">How it works</a>
-            <a class="btn btn-line" href="#status" data-i18n="heroCtaStatus">Project status</a>
+            <a class="btn btn-ink" href="#try" data-i18n="heroCtaDownload">Download</a>
+            <a class="btn btn-line" href="#how" data-i18n="heroCtaHow">How it works</a>
+            <a class="btn btn-line" href="#whats-new" data-i18n="heroCtaWhatsNew">What’s new in 0.6.7</a>
           </div>
-          <p class="status"><span class="tag" data-i18n="statusTag">PROTOTYPE</span><span data-i18n-html="statusText"><b>Blocking doesn’t work yet.</b> The logic and the demo are ready.</span></p>
+          <p class="status"><span class="tag" data-i18n="statusTag">PRE-RELEASE 0.6.7 · BUILD 35</span><span data-i18n-html="statusText"><b>Wire protection is UNPROVEN.</b> The public demo simulates the interface. Build 35 is awaiting two-Mac hardware acceptance.</span></p>
         </div>
       </div>
+      <ul class="hero-facts">
+        <li class="fact-pill"><span class="dot" aria-hidden="true"></span><span data-i18n="factMacOS">macOS 14.0+ Sonoma</span></li>
+        <li class="fact-pill"><span class="dot dot-ink" aria-hidden="true"></span><span data-i18n="factArch">NetworkExtension · System Extension</span></li>
+        <li class="fact-pill"><span class="dot dot-pause" aria-hidden="true"></span><span data-i18n="factZero">Zero telemetry · Keychain only</span></li>
+        <li class="fact-pill"><span class="dot" aria-hidden="true"></span><span data-i18n="factSigned">Developer ID + Notarized</span></li>
+      </ul>
     </div>
 
-    <!-- Traffic scene -->
+    <!-- Living Traffic Simulator -->
     <figure class="scene" id="how" aria-labelledby="verdict-title">
       <div class="menubar" aria-hidden="true">
         <div class="mb-left"><b>Telegram</b><span data-i18n="mbFile">File</span><span data-i18n="mbEdit">Edit</span><span data-i18n="mbView">View</span></div>
@@ -161,7 +184,7 @@
           <text class="node-label" x="575" y="116" text-anchor="middle" id="pipe-label" data-i18n="sceneTunnel">VPN tunnel</text>
           <path class="crack" id="crack" d="M566 78 L582 98 L568 112 L586 142"/>
           <text class="node-sub" x="575" y="70" text-anchor="middle" data-i18n="sceneClient">your VPN client</text>
-          <text class="node-sub" x="575" y="330" text-anchor="middle" data-i18n="sceneDirect">direct route via your ISP</text>
+          <text class="node-sub" x="625" y="330" text-anchor="middle" data-i18n="sceneDirect">direct route via your ISP</text>
 
           <rect class="node-box" x="60" y="146" width="130" height="88" rx="8"/>
           <rect x="72" y="158" width="106" height="64" rx="3" fill="var(--paper-2)"/>
@@ -184,9 +207,10 @@
               <rect class="stripe" x="518" y="283" width="14" height="14"/>
               <rect class="stripe" x="548" y="283" width="14" height="14"/>
             </g>
-            <text class="node-label sm" x="436" y="232" text-anchor="middle">Sentinel</text>
+            <text class="node-label sm" x="436" y="352" text-anchor="middle">Tunnel Whisper</text>
           </g>
           <circle class="bounce" id="bounce" cx="424" cy="290" r="4" opacity="0"/>
+          <circle class="bounce-2" id="bounce-2" cx="424" cy="290" r="4" opacity="0"/>
 
           <circle class="node-box" cx="900" cy="192" r="54"/>
           <g class="ink-stroke" style="stroke-width:1.5">
@@ -212,25 +236,25 @@
       <div class="scene-ui">
         <div class="seg" role="group" aria-label="Scenario" data-i18n-aria-label="scnLabel">
           <button type="button" data-scn="ok" aria-pressed="true"><span class="label">01</span><span class="seg-t" data-i18n="scnOkBtn">VPN working</span></button>
-          <button type="button" data-scn="leak" aria-pressed="false"><span class="label">02</span><span class="seg-t" data-i18n="scnLeakBtn">Drop without Sentinel</span></button>
-          <button type="button" data-scn="hold" aria-pressed="false"><span class="label">03</span><span class="seg-t" data-i18n="scnHoldBtn">Drop with Sentinel</span></button>
-          <button type="button" data-scn="pause" aria-pressed="false"><span class="label">04</span><span class="seg-t" data-i18n="scnPauseBtn">15-minute pause</span></button>
+          <button type="button" data-scn="leak" aria-pressed="false"><span class="label">02</span><span class="seg-t" data-i18n="scnLeakBtn">Drop without Tunnel Whisper</span></button>
+          <button type="button" data-scn="hold" aria-pressed="false"><span class="label">03</span><span class="seg-t" data-i18n="scnHoldBtn">Drop with Tunnel Whisper</span></button>
+          <button type="button" data-scn="disabled" aria-pressed="false"><span class="label">04</span><span class="seg-t" data-i18n="scnDisabledBtn">Protection off (explicit)</span></button>
         </div>
         <div class="verdict" aria-live="polite">
           <div class="verdict-k"><span class="chip chip-tunnel" id="verdict-chip">via VPN</span></div>
           <p class="verdict-title" id="verdict-title">Everything goes through the tunnel</p>
-          <p id="verdict-body">Sentinel keeps the direct route closed in advance, in case the tunnel drops. The printer on your trusted network stays reachable directly.</p>
+          <p id="verdict-body">Tunnel Whisper keeps the direct route closed in advance, in case the tunnel drops. The printer on your trusted network stays reachable directly.</p>
         </div>
       </div>
       <figcaption class="scene-foot">
-        <span class="label" data-i18n="sceneNote">The diagram shows the intended behaviour. Build 0.1 doesn’t filter traffic yet.</span>
-        <button class="autoplay" id="autoplay" type="button" aria-pressed="true">autoplay: on</button>
+        <span class="label" data-i18n="sceneNote">The diagram shows the intended behaviour. Wire-level leak absence remains UNPROVEN until two-Mac gates pass.</span>
+        <button class="autoplay" id="autoplay" type="button">autoplay: on</button>
       </figcaption>
     </figure>
   </div>
 </section>
 
-<!-- ============ WHY ============ -->
+<!-- ============ 01 — WHY ============ -->
 <section class="sec rule-top" id="why">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -244,7 +268,7 @@
       <li>
         <span class="big" aria-hidden="true">01</span>
         <h3 class="h3" data-i18n="why1Title">The kill switch lives inside the VPN client</h3>
-        <p data-i18n="why1Body">If the client hangs, updates, or you switch providers, the protection goes with it. Sentinel runs separately, next to any client.</p>
+        <p data-i18n="why1Body">If the client hangs, updates, or you switch providers, the protection goes with it. Tunnel Whisper runs separately, next to any client.</p>
       </li>
       <li>
         <span class="big" aria-hidden="true">02</span>
@@ -260,7 +284,7 @@
   </div>
 </section>
 
-<!-- ============ THESIS ============ -->
+<!-- ============ 02 — THESIS ============ -->
 <section class="sec thesis" id="idea">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -284,18 +308,150 @@
         <p class="lead small" data-i18n="ideaConfirmBody">The system verified this.</p>
       </div>
     </div>
-    <p class="thesis-note reveal" data-i18n-html="ideaNote">Sentinel says “protected” <b>only when both are true.</b> Without confirmation it says so: “Blocking not confirmed”. No green checkmarks “just in case” — which is why there’s no green in the app or on this site.</p>
+    <p class="thesis-note reveal" data-i18n-html="ideaNote">Tunnel Whisper says “protected” <b>only when both are true.</b> Without confirmation it says so: “Blocking not confirmed”. No green checkmarks “just in case” — which is why there’s no green in the app or on this site.</p>
   </div>
 </section>
 
-<!-- ============ STATES ============ -->
-<section class="sec" id="states">
+<!-- ============ 03 — CAPABILITIES ============ -->
+<section class="sec sec-defer rule-top" id="capabilities">
   <div class="wrap">
     <div class="sec-head reveal">
-      <p class="sec-num" data-i18n="statesNum">03 — Menu bar</p>
+      <p class="sec-num" data-i18n="capsNum">03 — Capabilities</p>
+      <div>
+        <h2 class="h2" data-i18n="capsTitle">Four protection layers built for real macOS workflows</h2>
+        <p class="lead" data-i18n="capsLead">From full-system VPN barriers with auto-reconnect to per-app proxy isolation, CLI guards, L2/L3 Trusted LAN and opt-in AirDrop — inspect each mode in 0.6.7 (build 35).</p>
+      </div>
+    </div>
+
+    <div class="cap-tabs reveal">
+      <div class="cap-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Protection modes" data-i18n-aria-label="capsTablistLabel">
+        <button class="cap-tab" type="button" role="tab" id="tab-vpn" aria-selected="true" tabindex="0" focusgroupstart>
+          <span data-i18n="capTabVpn">VPN, Pools &amp; Failover</span>
+          <span class="schema-tag">S4/6</span>
+        </button>
+        <button class="cap-tab" type="button" role="tab" id="tab-proxy" aria-selected="false" tabindex="-1">
+          <span data-i18n="capTabProxy">Remote &amp; Local Proxy</span>
+          <span class="schema-tag">S5</span>
+        </button>
+        <button class="cap-tab" type="button" role="tab" id="tab-split" aria-selected="false" tabindex="-1">
+          <span data-i18n="capTabSplit">Selected Apps &amp; CLI</span>
+          <span class="schema-tag">S7</span>
+        </button>
+        <button class="cap-tab" type="button" role="tab" id="tab-lan" aria-selected="false" tabindex="-1">
+          <span data-i18n="capTabLan">Trusted LAN &amp; AirDrop</span>
+          <span class="schema-tag">S8</span>
+        </button>
+      </div>
+
+      <div class="cap-panels">
+        <div class="cap-panel" role="tabpanel" aria-labelledby="tab-vpn">
+          <div class="cap-panel-box">
+            <div class="cap-copy">
+              <h3 class="h3" data-i18n="capVpnTitle">Third-party VPN binding, server pools and opt-in auto-reconnect</h3>
+              <p data-i18n="capVpnLead">Select a VPN and pin its confirmed server and tunnel. Build 35 adds opt-in AutoReconnectScheduler for IKEv2 and PureVPN plus approved backup physical uplinks.</p>
+              <ul class="cap-points">
+                <li data-i18n-html="capVpnP1"><b>Approved IP / CIDR pools:</b> up to 15 extra server rules (rejects /0, loopback and link-local) with automatic utunN rebind and rotation inside the pool.</li>
+                <li data-i18n-html="capVpnP2"><b>Opt-in auto-reconnect &amp; failover:</b> retries dropped IKEv2 / PureVPN tunnels under fullBarrier and supports up to 2 backup physical interfaces with atomic Trusted LAN revocation.</li>
+                <li data-i18n-html="capVpnP3"><b>Unknown server = fail-closed:</b> switching outside the pool keeps direct egress closed until 1-click confirmation; offline timezone audit makes zero HTTP calls.</li>
+              </ul>
+            </div>
+            <div class="cap-widget">
+              <div class="cap-widget-bar"><span data-i18n="capVpnWBar">VPN Pool · Auto-Reconnect</span><span>build 35</span></div>
+              <div class="cap-widget-body">
+                <div class="cap-kv is-tunnel"><span data-i18n="capVpnWK1">Pinned channel</span><code>en0 · utun4 · UDP 51820</code></div>
+                <div class="cap-kv"><span data-i18n="capVpnWK2">Server pool</span><code>198.51.100.0/24 (≤15)</code></div>
+                <div class="cap-kv is-tunnel"><span data-i18n="capVpnWK3">Auto-reconnect</span><code data-i18n="capVpnWV3">opt-in · backup uplink</code></div>
+                <div class="cap-kv is-pause"><span data-i18n="capVpnWK4">Unknown peer</span><code data-i18n="capVpnWV4">blocked · 1-click confirm</code></div>
+                <p class="cap-note" data-i18n="capVpnWNote">Live hot-reload updates rules inside PacketFilterProvider without opening a direct-traffic window.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cap-panel" role="tabpanel" aria-labelledby="tab-proxy" hidden="until-found">
+          <div class="cap-panel-box">
+            <div class="cap-copy">
+              <h3 class="h3" data-i18n="capProxyTitle">Transparent proxy routing without silent direct fallback</h3>
+              <p data-i18n="capProxyLead">Pairs NETransparentProxyProvider with independent packet/socket filtering so apps without native proxy settings still stay inside your chosen SOCKS5, HTTP CONNECT or HTTPS CONNECT tunnel.</p>
+              <ul class="cap-points">
+                <li data-i18n-html="capProxyP1"><b>Proxy passwords stay in macOS Keychain.</b> Atomic profile transactions keep previous credentials intact until the new configuration is confirmed.</li>
+                <li data-i18n-html="capProxyP2"><b>DNS, UDP &amp; QUIC discipline:</b> UDP 53 DNS is tunneled over proxy TCP (with LAN TCP DNS blocked); unconnected UDP and unsupported QUIC (UDP 443) fail closed.</li>
+                <li data-i18n-html="capProxyP3"><b>Local proxy DIRECT guard:</b> verifies sing-box, xray, mihomo, Happ or ssh on 127.0.0.1 / ::1 and blocks unpinned DIRECT bypass routes in fullBarrier.</li>
+              </ul>
+            </div>
+            <div class="cap-widget">
+              <div class="cap-widget-bar"><span data-i18n="capProxyWBar">Proxy Barrier · Schema 5</span><span>Keychain</span></div>
+              <div class="cap-widget-body">
+                <div class="cap-kv is-tunnel"><span data-i18n="capProxyWK1">Protocols</span><code>SOCKS5 · HTTP · HTTPS SNI</code></div>
+                <div class="cap-kv"><span data-i18n="capProxyWK2">DNS path</span><code data-i18n="capProxyWV2">UDP 53 → proxy TCP</code></div>
+                <div class="cap-kv is-leak"><span data-i18n="capProxyWK3">Unsupported QUIC</span><code data-i18n="capProxyWV3">UDP 443 · blocked</code></div>
+                <div class="cap-kv is-leak"><span data-i18n="capProxyWK4">Local DIRECT bypass</span><code data-i18n="capProxyWV4">blocked · upstream pinned</code></div>
+                <p class="cap-note" data-i18n="capProxyWNote">Works with both remote proxy servers and local engines running on your Mac.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cap-panel" role="tabpanel" aria-labelledby="tab-split" hidden="until-found">
+          <div class="cap-panel-box">
+            <div class="cap-copy">
+              <h3 class="h3" data-i18n="capSplitTitle">Per-app split tunneling and crash-safe CLI guards</h3>
+              <p data-i18n="capSplitLead">Need AI coding agents, IDEs or specific browsers behind a proxy while other local tools stay direct? Opt-in “Selected Apps Only” isolates chosen apps and their Electron / Chromium helper processes.</p>
+              <ul class="cap-points">
+                <li data-i18n-html="capSplitP1"><b>Dual-layer fail-closed:</b> TransparentProxyProvider + SocketFilterDataProvider block selected apps (including QUIC) when the proxy drops.</li>
+                <li data-i18n-html="capSplitP2"><b>Built-in tunnelwhisper CLI:</b> run <span class="mono">tunnelwhisper status</span> or <span class="mono">tunnelwhisper run</span> in scripts; exits 69 fail-closed when unconfirmed.</li>
+                <li data-i18n-html="capSplitP3"><b>Opt-in CLIProcessFreezeGuard:</b> pauses chosen CLI agents with SIGSTOP on channel drop, with a strict 15s cap and crash-safe pipe watchdog.</li>
+              </ul>
+            </div>
+            <div class="cap-widget">
+              <div class="cap-widget-bar"><span data-i18n="capSplitWBar">Per-App Scope &amp; CLI · Schema 7</span><span>tunnelwhisper</span></div>
+              <div class="cap-widget-body">
+                <div class="cap-kv is-tunnel"><span data-i18n="capSplitWK1">Scope mode</span><code data-i18n="capSplitWV1">Selected apps + helpers</code></div>
+                <div class="cap-kv"><span data-i18n="capSplitWK2">CLI gate</span><code data-i18n="capSplitWV2">exit 69 on outage</code></div>
+                <div class="cap-kv is-pause"><span data-i18n="capSplitWK3">Freeze guard</span><code data-i18n="capSplitWV3">SIGSTOP ≤ 15s · watchdog</code></div>
+                <div class="cap-kv is-leak"><span data-i18n="capSplitWK4">Explicit boundary</span><code data-i18n="capSplitWV4">Safari &amp; daemons direct</code></div>
+                <p class="cap-note" data-i18n="capSplitWNote">Honesty warning in UI: Safari WebKit and macOS system daemons are not isolated in Selected Apps mode.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cap-panel" role="tabpanel" aria-labelledby="tab-lan" hidden="until-found">
+          <div class="cap-panel-box">
+            <div class="cap-copy">
+              <h3 class="h3" data-i18n="capLanTitle">L2/L3 Trusted LAN, Local Servers and opt-in AirDrop P2P</h3>
+              <p data-i18n="capLanLead">Two Wi-Fi routers often share 192.168.1.0/24 and 192.168.1.1. Schema 8 binds Trusted LAN to a 7-tuple L2/L3 network fingerprint without Location permission — and adds independent opt-in AirDrop &amp; Apple P2P.</p>
+              <ul class="cap-points">
+                <li data-i18n-html="capLanP1"><b>Collision isolation &amp; Local Servers:</b> matches interface, subnet, gateway IPv4 and gateway/interface MACs on packet one; supports IPv6 LAN and targeted Local Server host/port rules.</li>
+                <li data-i18n-html="capLanP2"><b>Instant flow revocation:</b> switching networks, failover or sleeping immediately drops open conditional sockets and proxy flows — even with GUI closed.</li>
+                <li data-i18n-html="capLanP3"><b>Opt-in AirDrop &amp; Apple P2P (awdl0/llw0):</b> off by default; when enabled in fullBarrier, allows only IPv6 link-local NDP NS/NA, MLDv1/v2, mDNS 5353 and fe80::/10 with DNS 53/853 blocked.</li>
+              </ul>
+            </div>
+            <div class="cap-widget">
+              <div class="cap-widget-bar"><span data-i18n="capLanWBar">LAN &amp; Apple P2P · Schema 8</span><span>ADR 0008</span></div>
+              <div class="cap-widget-body">
+                <div class="cap-kv is-tunnel"><span data-i18n="capLanWK1">Binding tuple</span><code data-i18n="capLanWV1">if + CIDR + gw/if MAC</code></div>
+                <div class="cap-kv is-tunnel"><span data-i18n="capLanWK2">Apple P2P (opt-in)</span><code data-i18n="capLanWV2">awdl0/llw0 · fe80::/10 only</code></div>
+                <div class="cap-kv is-leak"><span data-i18n="capLanWK3">LAN DNS 53 / 853</span><code data-i18n="capLanWV3">always blocked</code></div>
+                <div class="cap-kv is-pause"><span data-i18n="capLanWK4">Sleep / network swap</span><code data-i18n="capLanWV4">instant revoke · drops flows</code></div>
+                <p class="cap-note" data-i18n="capLanWNote">Device denials keep top priority even inside a trusted network, and binary protection has no temporary pause bypass.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 — STATES ============ -->
+<section class="sec rule-top" id="states">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="sec-num" data-i18n="statesNum">04 — Menu bar</p>
       <div>
         <h2 class="h2" data-i18n="statesTitle">Four states. None of them lie.</h2>
-        <p class="lead" data-i18n="statesLead">Sentinel’s icon is a barrier. It shows what’s happening to the direct exit without opening any window.</p>
+        <p class="lead" data-i18n="statesLead">Tunnel Whisper’s icon is a barrier with a colored status lamp. It shows what’s happening to the direct exit without opening any window.</p>
       </div>
     </div>
     <div class="states reveal">
@@ -314,31 +470,102 @@
       <article class="state-card" data-k="unknown">
         <div class="icon-frame"><svg class="glyph" viewBox="0 0 24 24" data-state="unknown" aria-hidden="true"><rect class="base" x="2" y="20.5" width="20" height="1.6" rx=".8"/><rect class="post" x="4" y="7.5" width="3" height="13.5" rx="1"/><rect class="arm" x="7" y="10" width="15" height="3" rx="1.5"/><path class="arm-dash" d="M8 11.5H21.5"/><circle class="lamp" cx="5.5" cy="4" r="2"/></svg></div>
         <h3 class="h3" data-i18n="stUnknownTitle">Not confirmed</h3>
-        <p data-i18n="stUnknownBody">Dashed barrier, red light. Sentinel can’t verify the blocking is in effect — and doesn’t pretend it can.</p>
+        <p data-i18n="stUnknownBody">Dashed barrier, red light. Tunnel Whisper can’t verify the blocking is in effect — and doesn’t pretend it can.</p>
         <p class="says" data-i18n="stUnknownSays">Blocking not confirmed · check</p>
       </article>
-      <article class="state-card" data-k="pause">
-        <div class="icon-frame"><svg class="glyph" viewBox="0 0 24 24" data-state="pause" aria-hidden="true"><rect class="base" x="2" y="20.5" width="20" height="1.6" rx=".8"/><rect class="post" x="4" y="7.5" width="3" height="13.5" rx="1"/><rect class="arm" x="7" y="10" width="15" height="3" rx="1.5"/><path class="arm-dash" d="M8 11.5H21.5"/><circle class="lamp" cx="5.5" cy="4" r="2"/></svg></div>
-        <h3 class="h3" data-i18n="stPauseTitle">Pause</h3>
-        <p data-i18n="stPauseBody">Barrier up, amber light. You opened the direct exit yourself — a timer runs next to it.</p>
-        <p class="says" data-i18n="stPauseSays">Direct access · 12:41 left</p>
+      <article class="state-card" data-k="disabled">
+        <div class="icon-frame"><svg class="glyph" viewBox="0 0 24 24" data-state="disabled" aria-hidden="true"><rect class="base" x="2" y="20.5" width="20" height="1.6" rx=".8"/><rect class="post" x="4" y="7.5" width="3" height="13.5" rx="1"/><rect class="arm" x="7" y="10" width="15" height="3" rx="1.5"/><path class="arm-dash" d="M8 11.5H21.5"/><circle class="lamp" cx="5.5" cy="4" r="2"/></svg></div>
+        <h3 class="h3" data-i18n="stDisabledTitle">Protection off</h3>
+        <p data-i18n="stDisabledBody">Barrier up, muted light. You explicitly turned protection off — direct internet stays open until you re-enable.</p>
+        <p class="says" data-i18n="stDisabledSays">Off · direct internet open</p>
       </article>
     </div>
     <div class="never reveal">
       <span class="chip chip-leak" data-i18n="neverChip">never</span>
-      <p data-i18n-html="neverText">Sentinel won’t say <b>“Traffic blocked”</b> without confirmation, or show <b>“Protected”</b> just because your VPN client says “Connected”.</p>
+      <p data-i18n-html="neverText">Tunnel Whisper won’t say <b>“Traffic blocked”</b> without confirmation, or show <b>“Protected”</b> just because your VPN client says “Connected”.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ DAY ============ -->
-<section class="sec rule-top" id="day">
+<!-- ============ 05 — INTERFACE SCREENSHOTS ============ -->
+<section class="sec sec-defer rule-top" id="interface">
   <div class="wrap">
     <div class="sec-head reveal">
-      <p class="sec-num" data-i18n="dayNum">04 — Using it</p>
+      <p class="sec-num" data-i18n="uiNum">05 — Interface</p>
       <div>
-        <h2 class="h2" data-i18n="dayTitle">A day with Sentinel</h2>
-        <p class="lead" data-i18n="dayLead">Set it up once. Then it stays quiet — until something happens you actually need to know about.</p>
+        <h2 class="h2" data-i18n="uiTitle">Redesigned Menu Bar First UI in 0.6.7</h2>
+        <p class="lead" data-i18n="uiLead">Every daily control lives in the menu bar popover — status hero card, quick tunnels, Control Center rule tiles and session ribbon. Full configuration fits in a compact 5-section Settings window (⌘,).</p>
+      </div>
+    </div>
+
+    <div class="ui-gallery reveal">
+      <div class="ui-gallery-top">
+        <figure class="ui-shot">
+          <div class="ui-shot-stage">
+            <img src="./assets/ui-popover-protected-en.png"
+                 data-src-en="./assets/ui-popover-protected-en.png"
+                 data-src-ru="./assets/ui-popover-protected-ru.png"
+                 width="760" height="845" loading="lazy"
+                 alt="Tunnel Whisper 0.6.7 macOS menu bar popover in Protected state showing WireGuard tunnel, Control Center tiles for Home nearby, AirDrop, Auto-reconnect, and session ribbon"
+                 data-i18n-alt="uiShot1Alt">
+          </div>
+          <figcaption>
+            <div class="ui-shot-head">
+              <h3 class="h3" data-i18n="uiShot1Title">Menu bar popover · active tunnel</h3>
+              <span class="chip chip-tunnel" data-i18n="uiShot1Chip">Protected</span>
+            </div>
+            <p data-i18n="uiShot1Body">Unified status hero card with live tunnel scene, compact Disable pill, quick tunnel switcher and Control Center tiles for Home nearby, AirDrop and Auto-reconnect.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="ui-shot">
+          <div class="ui-shot-stage">
+            <img src="./assets/ui-popover-blocked-en.png"
+                 data-src-en="./assets/ui-popover-blocked-en.png"
+                 data-src-ru="./assets/ui-popover-blocked-ru.png"
+                 width="760" height="1173" loading="lazy"
+                 alt="Tunnel Whisper 0.6.7 macOS menu bar popover in Blocked state showing closed barrier, VPN auto-reconnect backoff countdown banner, and single-row Check again action"
+                 data-i18n-alt="uiShot2Alt">
+          </div>
+          <figcaption>
+            <div class="ui-shot-head">
+              <h3 class="h3" data-i18n="uiShot2Title">Menu bar popover · channel lost</h3>
+              <span class="chip chip-hold" data-i18n="uiShot2Chip">Blocked</span>
+            </div>
+            <p data-i18n="uiShot2Body">Direct exit stays closed on VPN drop. Auto-reconnect banner shows attempt count and backoff timer with one-click Cancel or Retry now.</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <figure class="ui-shot is-wide">
+        <div class="ui-shot-stage">
+          <img src="./assets/ui-settings-en.png"
+               data-src-en="./assets/ui-settings-en.png"
+               data-src-ru="./assets/ui-settings-ru.png"
+               width="1688" height="1168" loading="lazy"
+               alt="Tunnel Whisper 0.6.7 compact macOS Settings window with 5-section sidebar and detected VPN tunnels, manual tunnel settings, and failover options"
+               data-i18n-alt="uiShot3Alt">
+        </div>
+        <figcaption>
+          <div class="ui-shot-head">
+            <h3 class="h3" data-i18n="uiShot3Title">Compact 5-section Settings window</h3>
+            <span class="chip chip-lan" data-i18n="uiShot3Chip">Settings · ⌘,</span>
+          </div>
+          <p data-i18n="uiShot3Body">Replaces the legacy console and 9 modal sheets with a focused sidebar (Tunnel, Local network, Protection, Journal, System) and expandable cards for proxy, server pools and failover.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 — DAY ============ -->
+<section class="sec sec-defer rule-top" id="day">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="sec-num" data-i18n="dayNum">06 — Using it</p>
+      <div>
+        <h2 class="h2" data-i18n="dayTitle">A day with Tunnel Whisper</h2>
+        <p class="lead" data-i18n="dayLead">Set it up once. Then it stays quiet — until something happens you actually need to know about. Scroll or click any moment to inspect the menu bar.</p>
       </div>
     </div>
     <div class="day">
@@ -352,167 +579,325 @@
         </div>
       </div>
       <ol class="steps">
-        <li class="step" data-i="0"><time>09:05</time><div><h3 class="h3" data-i18n="day0Title">Pick your VPN — once</h3><p data-i18n="day0Body">In Sentinel’s menu you mark which VPN or proxy may reach the internet. A new connection never gets trust on its own. You mark your home network as trusted — the printer and NAS stay reachable.</p><span class="chip chip-tunnel" data-i18n="day0Chip">via “My VPN”</span></div></li>
-        <li class="step" data-i="1"><time>11:47</time><div><h3 class="h3" data-i18n="day1Title">The VPN drops mid-call</h3><p data-i18n="day1Body">The icon changes, one chime sounds, a notification arrives. Direct internet is closed, but the printer still prints: the trusted network stays reachable.</p><span class="chip chip-hold" data-i18n="day1Chip">direct exit closed</span></div></li>
-        <li class="step" data-i="2"><time>11:48</time><div><h3 class="h3" data-i18n="day2Title">The client reconnects by itself</h3><p data-i18n="day2Body">After 5 stable seconds Sentinel quietly reports the channel is back. No sound — good news shouldn’t interrupt.</p><span class="chip chip-tunnel" data-i18n="day2Chip">restored · silent</span></div></li>
-        <li class="step" data-i="3"><time>14:30</time><div><h3 class="h3" data-i18n="day3Title">Your bank’s site blocks VPNs</h3><p data-i18n="day3Body">You start a 15-minute pause. The timer sits in the menu bar; one button brings protection back early.</p><span class="chip chip-pause" data-i18n="day3Chip">pause · 15:00</span></div></li>
-        <li class="step" data-i="4"><time>14:45</time><div><h3 class="h3" data-i18n="day4Title">The pause ends by itself</h3><p data-i18n="day4Body">Protection returns without you. A pause also ends on network change or restart — you can’t forget it on.</p><span class="chip chip-tunnel" data-i18n="day4Chip">via “My VPN”</span></div></li>
-        <li class="step" data-i="5"><time>16:10</time><div><h3 class="h3" data-i18n="day5Title">The filter didn’t answer after an update</h3><p data-i18n="day5Body">Sentinel doesn’t know whether the rules are in effect — and shows it with a red dashed barrier, not a green checkmark. It tries to restore blocking; until confirmed, you see the problem.</p><span class="chip chip-leak" data-i18n="day5Chip">not confirmed</span></div></li>
-        <li class="step" data-i="6"><time>18:20</time><div><h3 class="h3" data-i18n="day6Title">Café, new network</h3><p data-i18n="day6Body">The network isn’t trusted: its devices are closed until you decide otherwise. Internet still goes only through your VPN.</p><span class="chip chip-hold" data-i18n="day6Chip">local network closed</span></div></li>
+        <li class="step" data-i="0"><time>09:05</time><div><h3 class="h3" data-i18n="day0Title">Pick your VPN — once</h3><p data-i18n="day0Body">In Tunnel Whisper’s menu you mark which VPN or proxy may reach the internet. A new connection never gets trust on its own. You mark your home network as trusted — the printer and NAS stay reachable.</p><span class="chip chip-tunnel" data-i18n="day0Chip">via “My VPN”</span></div></li>
+        <li class="step" data-i="1"><time>11:47</time><div><h3 class="h3" data-i18n="day1Title">The VPN drops mid-call</h3><p data-i18n="day1Body">The icon changes, one chime sounds, a notification arrives. Direct internet is closed, auto-reconnect starts retrying inside your approved server pool, and the printer still prints.</p><span class="chip chip-hold" data-i18n="day1Chip">direct exit closed</span></div></li>
+        <li class="step" data-i="2"><time>11:48</time><div><h3 class="h3" data-i18n="day2Title">The tunnel reconnects</h3><p data-i18n="day2Body">After 5 stable seconds Tunnel Whisper quietly reports the channel is back. No sound — good news shouldn’t interrupt.</p><span class="chip chip-tunnel" data-i18n="day2Chip">restored · silent</span></div></li>
+        <li class="step" data-i="3"><time>14:30</time><div><h3 class="h3" data-i18n="day3Title">AirDrop a photo from iPhone</h3><p data-i18n="day3Body">Toggle the opt-in AirDrop tile right in the menu bar. Narrow IPv6 link-local rules open awdl0/llw0 for Apple Peer-to-Peer while direct internet and LAN DNS stay closed.</p><span class="chip chip-tunnel" data-i18n="day3Chip">AirDrop · awdl0 only</span></div></li>
+        <li class="step" data-i="4"><time>15:10</time><div><h3 class="h3" data-i18n="day4Title">Need direct access for a bank site</h3><p data-i18n="day4Body">No silent temporary pause timer: you explicitly confirm Disable protection in the menu bar, finish your task, and switch protection back on when ready.</p><span class="chip chip-pause" data-i18n="day4Chip">explicit off</span></div></li>
+        <li class="step" data-i="5"><time>16:10</time><div><h3 class="h3" data-i18n="day5Title">The filter didn’t answer after an update</h3><p data-i18n="day5Body">Tunnel Whisper doesn’t know whether the rules are in effect — and shows it with a red dashed barrier, not a green checkmark. Until confirmed, you see the problem honestly.</p><span class="chip chip-leak" data-i18n="day5Chip">not confirmed</span></div></li>
+        <li class="step" data-i="6"><time>18:20</time><div><h3 class="h3" data-i18n="day6Title">Café, new network</h3><p data-i18n="day6Body">The L2/L3 fingerprint doesn’t match Home — even if the router also uses 192.168.1.0/24. Local devices are closed until you decide otherwise; internet still goes only through your VPN.</p><span class="chip chip-hold" data-i18n="day6Chip">local network closed</span></div></li>
       </ol>
     </div>
   </div>
 </section>
 
-<!-- ============ RULES ============ -->
-<section class="sec rule-top" id="rules">
+<!-- ============ 07 — RULES ============ -->
+<section class="sec sec-defer rule-top" id="rules">
   <div class="wrap">
     <div class="sec-head reveal">
-      <p class="sec-num" data-i18n="rulesNum">05 — Rules</p>
+      <p class="sec-num" data-i18n="rulesNum">07 — Rules</p>
       <div>
         <h2 class="h2" data-i18n="rulesTitle">Who decides when rules conflict</h2>
-        <p class="lead" data-i18n="rulesLead">Top to bottom: the first matching rule wins. Anything not explicitly allowed is closed.</p>
+        <p class="lead" data-i18n="rulesLead">Top to bottom: the first matching rule wins. Anything not explicitly allowed is closed. Test a sample packet below to watch the ladder evaluate.</p>
       </div>
     </div>
+
+    <div class="probe-bar reveal">
+      <span class="label" data-i18n="probeLabel">Test packet:</span>
+      <button class="probe-btn" type="button" data-probe="nas" aria-pressed="false" data-i18n="probeNas">Denied NAS on trusted LAN</button>
+      <button class="probe-btn" type="button" data-probe="printer" aria-pressed="false" data-i18n="probePrinter">Home printer (trusted LAN)</button>
+      <button class="probe-btn" type="button" data-probe="airdrop" aria-pressed="false" data-i18n="probeAirdrop">AirDrop on awdl0 (opt-in)</button>
+      <button class="probe-btn" type="button" data-probe="drop" aria-pressed="false" data-i18n="probeDrop">Browser after VPN drops</button>
+      <span class="probe-result" id="probe-result" aria-live="polite" data-i18n="probeIdle">Pick a packet to trace rule order</span>
+    </div>
+
     <ol class="ladder reveal">
-      <li class="rung"><span><b data-i18n="rule1Title">Device denial</b><span class="d" data-i18n="rule1Body">A denied NAS stays unreachable even on a trusted network and during a pause.</span></span><span class="chip chip-hold" data-i18n="ruleClosed">closed</span></li>
-      <li class="rung"><span><b data-i18n="rule2Title">Trusted local network</b><span class="d" data-i18n="rule2Body">The printer and other devices on a network you marked yourself.</span></span><span class="chip chip-lan" data-i18n="ruleLocal">local</span></li>
-      <li class="rung"><span><b data-i18n="rule3Title">Pause</b><span class="d" data-i18n="rule3Body">Direct internet, if you opened it. No longer than 15 minutes.</span></span><span class="chip chip-pause" data-i18n="ruleDirect">direct</span></li>
-      <li class="rung"><span><b data-i18n="rule4Title">Confirmed channel</b><span class="d" data-i18n="rule4Body">The VPN or proxy you chose, with its operation confirmed.</span></span><span class="chip chip-tunnel" data-i18n="ruleVpn">via VPN</span></li>
-      <li class="rung"><span><b data-i18n="rule5Title">Everything else</b><span class="d" data-i18n="rule5Body">Channel lost, unconfirmed or unknown — the direct exit is closed.</span></span><span class="chip chip-final" data-i18n="ruleClosed">closed</span></li>
+      <li class="rung" data-rung="0"><span><b data-i18n="rule1Title">Device denial</b><span class="d" data-i18n="rule1Body">A denied NAS stays unreachable even inside a trusted local network.</span></span><span class="chip chip-hold" data-i18n="ruleClosed">closed</span></li>
+      <li class="rung" data-rung="1"><span><b data-i18n="rule2Title">Trusted LAN &amp; Local Servers</b><span class="d" data-i18n="rule2Body">The printer, IPv6 LAN or targeted host/port servers on an L2/L3-verified network (LAN DNS 53/853 stays closed).</span></span><span class="chip chip-lan" data-i18n="ruleLocal">local</span></li>
+      <li class="rung" data-rung="2"><span><b data-i18n="rule3Title">Opt-in AirDrop &amp; Apple P2P</b><span class="d" data-i18n="rule3Body">Strict IPv6 link-local rules on awdl0/llw0 when explicitly enabled in fullBarrier (no IPv4, no DNS 53/853).</span></span><span class="chip chip-pause" data-i18n="ruleP2p">awdl0 P2P</span></li>
+      <li class="rung" data-rung="3"><span><b data-i18n="rule4Title">Confirmed channel</b><span class="d" data-i18n="rule4Body">The VPN or proxy you chose, with its operation and server pool confirmed.</span></span><span class="chip chip-tunnel" data-i18n="ruleVpn">via VPN</span></li>
+      <li class="rung" data-rung="4"><span><b data-i18n="rule5Title">Everything else</b><span class="d" data-i18n="rule5Body">Channel lost, unconfirmed or unknown — the direct exit is closed.</span></span><span class="chip chip-final" data-i18n="ruleClosed">closed</span></li>
     </ol>
   </div>
 </section>
 
-<!-- ============ COMPANION ============ -->
-<section class="sec rule-top" id="companion">
+<!-- ============ 08 — COMPANION ============ -->
+<section class="sec sec-defer rule-top" id="companion">
   <div class="wrap">
     <div class="companion reveal">
       <div>
-        <p class="sec-num plain" data-i18n="compNum">06 — Next to your VPN</p>
-        <h2 class="h2" data-i18n="compTitle">Not another VPN. A sentinel next to yours.</h2>
+        <p class="sec-num plain" data-i18n="compNum">08 — Next to your VPN</p>
+        <h2 class="h2" data-i18n="compTitle">Not another VPN. A quiet guard next to yours.</h2>
         <ul class="clients">
           <li class="is-you" data-i18n="compYou">your VPN client</li>
           <li>WireGuard</li><li>OpenVPN</li><li>PureVPN</li>
-          <li data-i18n="compSocks">SOCKS5 proxy</li><li>HTTP CONNECT</li><li data-i18n="compLocal">proxy app on your Mac</li>
+          <li data-i18n="compSocks">SOCKS5 proxy</li><li>HTTP / HTTPS CONNECT</li><li>sing-box / Happ</li><li data-i18n="compLocal">local proxy on Mac</li>
         </ul>
-        <p class="label compat-note" data-i18n="compNote">Planned compatibility. Verified in stages E3 and E4.</p>
+        <p class="label compat-note" data-i18n="compNote">Verified configuration by configuration on two physical Macs — never blind “works with everything” promises.</p>
       </div>
       <dl class="split-list">
         <div><dt data-i18n="compVpnK">VPN client</dt><dd data-i18n="compVpnV">Encrypts traffic, picks a server, reconnects. You keep it.</dd></div>
-        <div><dt>Sentinel</dt><dd data-i18n="compSentV">Makes sure nothing bypasses the chosen channel, and tells you when the channel is gone.</dd></div>
+        <div><dt>Tunnel Whisper</dt><dd data-i18n="compSentV">Makes sure nothing bypasses the chosen channel, and tells you once when the channel is gone.</dd></div>
         <div><dt data-i18n="compNotK">Doesn’t</dt><dd data-i18n="compNotV">Encrypt traffic, sell servers, control other clients, or trust a new connection without your choice.</dd></div>
       </dl>
     </div>
   </div>
 </section>
 
-<!-- ============ STATUS ============ -->
-<section class="sec rule-top" id="status">
+<!-- ============ 09 — PRIVACY & SECURITY ============ -->
+<section class="sec sec-defer rule-top" id="security">
   <div class="wrap">
     <div class="sec-head reveal">
-      <p class="sec-num" data-i18n="statusNum">07 — Status</p>
+      <p class="sec-num" data-i18n="secNum">09 — Privacy &amp; Security</p>
+      <div>
+        <h2 class="h2" data-i18n="secTitle">Zero telemetry. Explicit threat boundaries. Offline recovery.</h2>
+        <p class="lead" data-i18n="secLead">A security utility should be verifiable, quiet on the wire and safe to turn off without internet access.</p>
+      </div>
+    </div>
+
+    <div class="sec-grid reveal">
+      <article class="sec-card">
+        <div class="sec-card-head">
+          <h3 class="h3" data-i18n="secCard1Title">No tracking, ever</h3>
+          <span class="chip chip-tunnel" data-i18n="secCard1Tag">privacy</span>
+        </div>
+        <p data-i18n="secCard1Body">Tunnel Whisper makes zero analytics, crash-report, or GeoIP requests. Even local OSLog diagnostics (TWLog) enforce Zero-PII address redaction.</p>
+        <ul class="sec-list">
+          <li data-i18n="secCard1L1">Proxy passwords stored only in macOS Keychain</li>
+          <li data-i18n="secCard1L2">Bounded local journal (128 actions) &amp; hashed TWLog IDs with no raw IPs or URLs</li>
+          <li data-i18n="secCard1L3">JSON export happens only when you explicitly click Export</li>
+        </ul>
+      </article>
+
+      <article class="sec-card">
+        <div class="sec-card-head">
+          <h3 class="h3" data-i18n="secCard2Title">Clear guarantee boundaries</h3>
+          <span class="chip chip-pause" data-i18n="secCard2Tag">honesty</span>
+        </div>
+        <p data-i18n="secCard2Body">Built to prevent accidental leaks from drops, app bugs and network switches — not a magic anonymity cloak.</p>
+        <ul class="sec-list">
+          <li data-i18n="secCard2L1">Does not defend against a compromised root user on the same Mac</li>
+          <li data-i18n="secCard2L2">L2/L3 network binding is not cryptographic 802.1X authentication</li>
+          <li data-i18n="secCard2L3">Trusted LAN devices can still relay traffic onward if they choose</li>
+        </ul>
+      </article>
+
+      <article class="sec-card is-recovery">
+        <div class="sec-card-head">
+          <h3 class="h3" data-i18n="secCard3Title">Offline emergency exit</h3>
+          <span class="chip chip-hold" data-i18n="secCard3Tag">recovery</span>
+        </div>
+        <p data-i18n="secCard3Body">Even if the app window will not open and you have no internet, macOS lets you restore direct access in seconds:</p>
+        <p class="recovery-path" data-i18n="secCard3Path">System Settings → Network → VPN &amp; Filters → Turn Tunnel Whisper off</p>
+        <p data-i18n="secCard3Foot">Leaves PureVPN, WireGuard, Wi-Fi, DNS and system pf rules untouched. Includes an offline uninstall script.</p>
+      </article>
+    </div>
+
+    <div class="sec-links reveal">
+      <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases" data-i18n="secLinkChangelog">Changelog →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 — WHAT'S NEW ============ -->
+<section class="sec sec-defer rule-top" id="whats-new">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="sec-num" data-i18n="wnNum">10 — What’s new</p>
+      <div>
+        <h2 class="h2" data-i18n="wnTitle">What’s new in 0.6.7 (build 35)</h2>
+        <p class="lead" data-i18n="wnLead">Key architectural, security and UI changes landed in pre-release v0.6.7-build.35 on December 23, 2026.</p>
+      </div>
+    </div>
+
+    <div class="wn-banner reveal">
+      <div class="wn-meta">
+        <span class="chip chip-tunnel" data-i18n="wnTag">v0.6.7-build.35</span>
+        <span data-i18n="wnMetaDate">2026-12-23 · macOS 14.0+ · Universal (arm64 / x86_64)</span>
+      </div>
+      <span class="label" data-i18n="wnMetaStatus">Developer ID + Notarized · Wire status: UNPROVEN</span>
+    </div>
+
+    <div class="wn-grid reveal">
+      <article class="wn-card">
+        <div class="wn-card-head">
+          <span class="chip chip-tunnel" data-i18n="wn1Tag">UI Redesign</span>
+          <span class="wn-ref" data-i18n="wn1Ref">#153 · #166–#173</span>
+        </div>
+        <h3 class="h3" data-i18n="wn1Title">Menu Bar First popover &amp; Control Center tiles</h3>
+        <p data-i18n="wn1Body">Unified status hero card with trailing barrier scene, compact Disable pill, single-row Blocked actions, Control Center tiles (Home nearby, AirDrop, Auto-reconnect), compact tunnel rows and 5-section Settings (⌘,).</p>
+      </article>
+
+      <article class="wn-card">
+        <div class="wn-card-head">
+          <span class="chip chip-tunnel" data-i18n="wn2Tag">Apple P2P</span>
+          <span class="wn-ref" data-i18n="wn2Ref">#174–#176</span>
+        </div>
+        <h3 class="h3" data-i18n="wn2Title">Opt-in AirDrop &amp; Continuity (awdl0 / llw0)</h3>
+        <p data-i18n="wn2Body">Independent of Trusted LAN and off by default. Hardened IPv6 link-local allowlist (NDP NS/NA, MLDv1/v2, mDNS 5353, fe80::/10) with strict proxy scope isolation and DNS 53/853 blocked.</p>
+      </article>
+
+      <article class="wn-card">
+        <div class="wn-card-head">
+          <span class="chip chip-hold" data-i18n="wn3Tag">Security Model</span>
+          <span class="wn-ref" data-i18n="wn3Ref">ADR 0010 · #133</span>
+        </div>
+        <h3 class="h3" data-i18n="wn3Title">Binary protection — 15-minute pause removed</h3>
+        <p data-i18n="wn3Body">PauseGrant was removed from the engine, all three providers, coordinator and UI in favor of explicit Enable / Disable. Legacy pause fields are stripped fail-closed on migration.</p>
+      </article>
+
+      <article class="wn-card">
+        <div class="wn-card-head">
+          <span class="chip chip-pause" data-i18n="wn4Tag">Resilience</span>
+          <span class="wn-ref" data-i18n="wn4Ref">#142–#146 · #158–#162</span>
+        </div>
+        <h3 class="h3" data-i18n="wn4Title">Auto-reconnect, uplink failover &amp; wake recovery</h3>
+        <p data-i18n="wn4Body">Opt-in AutoReconnectScheduler for IKEv2 &amp; PureVPN, up to 2 approved backup physical interfaces with atomic Trusted LAN revocation, wake backoff reset and async peer-resolver self-heal.</p>
+      </article>
+
+      <article class="wn-card">
+        <div class="wn-card-head">
+          <span class="chip chip-lan" data-i18n="wn5Tag">LAN &amp; Bundle</span>
+          <span class="wn-ref" data-i18n="wn5Ref">Schema 8</span>
+        </div>
+        <h3 class="h3" data-i18n="wn5Title">Local Servers, IPv6 LAN &amp; TunnelWhisper.app</h3>
+        <p data-i18n="wn5Body">Targeted Local Server host/CIDR + port exceptions, IPv6 LAN support, cleaned-up TunnelWhisper.app bundle (no Experiment suffix) and automatic BTM health check on reinstall.</p>
+      </article>
+
+      <article class="wn-card">
+        <div class="wn-card-head">
+          <span class="chip chip-lan" data-i18n="wn6Tag">Diagnostics</span>
+          <span class="wn-ref" data-i18n="wn6Ref">ADR 0011 · #164 · #177</span>
+        </div>
+        <h3 class="h3" data-i18n="wn6Title">Zero-PII OSLog telemetry (TWLog) &amp; Contract v1.0</h3>
+        <p data-i18n="wn6Body">Structured machine-readable local OSLog events with SHA-256 correlation hashes and mechanical IP/MAC redaction, plus the normative Product &amp; Security Contract v1.0.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 — STATUS ============ -->
+<section class="sec sec-defer rule-top" id="status">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="sec-num" data-i18n="statusNum">11 — Status</p>
       <div>
         <h2 class="h2" data-i18n="statusTitle">Where the project is now</h2>
-        <p class="lead" data-i18n="statusLead">The logic and the demo app are ready. Real traffic blocking isn’t there yet — it comes only after external leak measurements.</p>
+        <p class="lead" data-i18n="statusLead">Core architecture (Schemas 4–8, macOS 14.0+, NetworkExtension, proxy, split-tunneling, CLI, L2/L3 binding, AirDrop P2P and auto-reconnect) is implemented in 0.6.7 / build 35. Full leak-free status remains UNPROVEN until external two-Mac captures finish.</p>
       </div>
     </div>
     <ol class="track reveal">
-      <li class="is-now"><span class="bar"></span><span class="t-id">E1 <span class="t-now" data-i18n="trackNow">← now</span></span><span class="t-name" data-i18n="trackE1">Blocking mechanism</span></li>
-      <li><span class="bar"></span><span class="t-id">E2</span><span class="t-name" data-i18n="trackE2">Persistent policy</span></li>
-      <li><span class="bar"></span><span class="t-id">E3</span><span class="t-name" data-i18n="trackE3">Third-party VPNs</span></li>
-      <li><span class="bar"></span><span class="t-id">E4</span><span class="t-name" data-i18n="trackE4">Proxies</span></li>
-      <li><span class="bar"></span><span class="t-id">E5</span><span class="t-name" data-i18n="trackE5">Trusted LAN</span></li>
-      <li><span class="bar"></span><span class="t-id">E6</span><span class="t-name" data-i18n="trackE6">Everyday interface</span></li>
-      <li><span class="bar"></span><span class="t-id">E7</span><span class="t-name" data-i18n="trackE7">Installation</span></li>
-      <li><span class="bar"></span><span class="t-id">E8</span><span class="t-name" data-i18n="trackE8">Full verification</span></li>
+      <li class="is-coded"><span class="bar"></span><span class="t-id">E1</span><span class="t-name" data-i18n="trackE1">Blocking mechanism</span></li>
+      <li class="is-coded"><span class="bar"></span><span class="t-id">E2</span><span class="t-name" data-i18n="trackE2">Persistent policy</span></li>
+      <li class="is-coded"><span class="bar"></span><span class="t-id">E3</span><span class="t-name" data-i18n="trackE3">Third-party VPNs</span></li>
+      <li class="is-coded"><span class="bar"></span><span class="t-id">E4</span><span class="t-name" data-i18n="trackE4">Proxies</span></li>
+      <li class="is-coded"><span class="bar"></span><span class="t-id">E5</span><span class="t-name" data-i18n="trackE5">Trusted LAN</span></li>
+      <li class="is-coded"><span class="bar"></span><span class="t-id">E6</span><span class="t-name" data-i18n="trackE6">Everyday interface</span></li>
+      <li class="is-coded"><span class="bar"></span><span class="t-id">E7</span><span class="t-name" data-i18n="trackE7">Installation</span></li>
+      <li class="is-now"><span class="bar"></span><span class="t-id">E8 <span class="t-now" data-i18n="trackNow">← gate</span></span><span class="t-name" data-i18n="trackE8">Full verification</span></li>
     </ol>
     <div class="now-grid reveal">
-      <div class="now-col done"><h3 data-i18n="doneTitle">Done</h3><ul>
-        <li data-i18n="done1">Policy model with tests</li>
-        <li data-i18n="done2">Notification and outage-episode logic</li>
-        <li data-i18n="done3">Demo menu bar app, EN/RU</li>
-        <li data-i18n="done4">Developer ID signing and Apple notarization</li>
-        <li data-i18n="done5">NetworkExtension build — passes all traffic for now</li>
+      <div class="now-col done"><h3 data-i18n="doneTitle">Implemented in 0.6.7 (build 35)</h3><ul>
+        <li data-i18n="done1">PacketFilter, SocketFilter &amp; TransparentProxy System Extension</li>
+        <li data-i18n="done2">VPN pools (Schema 6), Auto-reconnect &amp; backup uplink failover</li>
+        <li data-i18n="done3">Remote/Local Proxy (Schema 5), Selected Apps &amp; tunnelwhisper CLI</li>
+        <li data-i18n="done4">L2/L3 Trusted LAN, Local Servers, IPv6 LAN &amp; opt-in AirDrop (awdl0/llw0)</li>
+        <li data-i18n="done5">Redesigned Menu Bar First EN/RU UI, 5-section Settings &amp; Zero-PII TWLog</li>
       </ul></div>
-      <div class="now-col doing"><h3 data-i18n="doingTitle">In progress</h3><ul>
-        <li data-i18n="doing1">Leak measurement bench on a second Mac</li>
-        <li data-i18n="doing2">Choosing the mechanism: NetworkExtension or PF</li>
+      <div class="now-col doing"><h3 data-i18n="doingTitle">In verification (RC35)</h3><ul>
+        <li data-i18n="doing1">Notarized Developer ID build 35 (com.dvoineu.tunnelwhisper) live validation</li>
+        <li data-i18n="doing2">Two-Mac tcpdump wire audit across VPN, proxy, split-tunnel, LAN &amp; AirDrop P2P</li>
       </ul></div>
-      <div class="now-col next"><h3 data-i18n="nextTitle">Next</h3><ul>
-        <li data-i18n="next1">Real blocking of the direct exit</li>
-        <li data-i18n="next2">Compatibility with VPN clients and proxies</li>
-        <li data-i18n="next3">Verification at boot and on filter crash</li>
-        <li data-i18n="next4">Personal acceptance</li>
+      <div class="now-col next"><h3 data-i18n="nextTitle">Before v1.0 release</h3><ul>
+        <li data-i18n="next1">Early boot, logout and provider-crash wire verification (#44)</li>
+        <li data-i18n="next2">Second independent VPN client matrix &amp; Intel runtime check</li>
+        <li data-i18n="next3">Owner acceptance and publication of the verified public ZIP</li>
       </ul></div>
     </div>
   </div>
 </section>
 
-<!-- ============ TRY ============ -->
-<section class="sec rule-top" id="try">
+<!-- ============ 12 — TRY / DOWNLOAD ============ -->
+<section class="sec sec-defer rule-top" id="try">
   <div class="wrap">
     <div class="sec-head reveal">
-      <p class="sec-num" data-i18n="tryNum">08 — Demo</p>
+      <p class="sec-num" data-i18n="tryNum">12 — Download &amp; Verify</p>
       <div>
-        <h2 class="h2" data-i18n="tryTitle">Try the logic today</h2>
-        <p class="lead" data-i18n="tryLead">The demo is the interface and rules running on synthetic data. It changes nothing on your network and blocks nothing.</p>
+        <h2 class="h2" data-i18n="tryTitle">Download the demo</h2>
+        <p class="lead" data-i18n="tryLead">The public archives below are historical builds for macOS 26 or later. The current 0.6.7 (build 35) candidate targets macOS 14 or later and is awaiting two-Mac hardware acceptance.</p>
       </div>
     </div>
     <div class="try reveal">
       <div class="dl-card">
         <div>
           <p class="label"><span data-i18n="tryCardLabel">Demo</span> <span data-release="label">0.1.0 (1)</span></p>
-          <h3 class="h3 dl-title">VPN Sentinel Demo</h3>
+          <h3 class="h3 dl-title">Tunnel Whisper Demo</h3>
         </div>
-        <p class="dl-meta"><span>macOS 26+</span><span data-i18n="tryMetaArch">Apple Silicon &amp; Intel</span><span>ZIP</span><span data-i18n="tryMetaSigned">signed &amp; notarized</span></p>
+        <p class="dl-meta"><span data-i18n="tryMetaOs">Demo requires macOS 26.0+</span><span data-i18n="tryMetaArch">Apple Silicon &amp; Intel</span><span>ZIP</span><span data-i18n="tryMetaSigned">signed &amp; notarized</span></p>
         <a class="btn btn-ink" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/VPN-Sentinel-Demo.zip" data-release="demo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
           <span data-i18n="tryDownload">Download the demo</span>
         </a>
-        <p class="warn-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg><span data-i18n="tryWarn">The demo does not protect against leaks. It shows how the behaviour will work.</span></p>
+        <p class="warn-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg><span data-i18n="tryWarn">The demo does not protect against leaks. It shows how the interface and rule model behave.</span></p>
         <details class="dev">
-          <summary data-i18n="devTitle">For developers</summary>
+          <summary data-i18n="devTitle">Archived NetworkExtension experiment</summary>
           <div class="dev-body">
-            <p data-i18n="devBody">A separate build with an embedded NetworkExtension, for verifying signing and packaging. The extension passes all traffic.</p>
+            <p data-i18n="devBody">SentinelApp 1.0 (build 1) is the archived pass-through experiment for macOS 26. It does not provide leak protection.</p>
             <p class="dev-links">
               <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/VPN-Sentinel-Experiment.zip" data-release="experiment">VPN-Sentinel-Experiment.zip →</a>
               <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/INSTALL.txt" data-release="install">INSTALL.txt →</a>
               <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/SHA256SUMS" data-release="checksums">SHA256SUMS →</a>
             </p>
-            <p data-i18n="devVerify">Verify authenticity:</p>
-<pre class="code">shasum -a 256 -c SHA256SUMS
-codesign --verify --deep --strict "VPN Sentinel Demo.app"
-spctl --assess --type execute -vv "VPN Sentinel Demo.app"</pre>
+            <p data-i18n="devVerify">Verify checksums, code signature and Gatekeeper:</p>
+            <div class="code-wrap">
+              <button class="copy-btn" id="copy-verify" type="button" data-i18n="copyBtn">Copy</button>
+<pre class="code" tabindex="0"><code id="verify-code">shasum -a 256 -c SHA256SUMS
+codesign --verify --deep --strict --all-architectures SentinelApp.app
+xcrun stapler validate SentinelApp.app
+spctl --assess --type execute --verbose=4 SentinelApp.app</code></pre>
+            </div>
             <p class="hash">Demo SHA-256 150192ca7fa601065c6e46b00ae08fee937ccc014157360573c06b396846ebba</p>
             <p class="hash">Experiment SHA-256 681a17d9767d69a58fac391a7f6604d5f451568c882e1767cfb6d497e79180eb</p>
           </div>
         </details>
       </div>
-      <ol class="howto">
-        <li><span><b data-i18n="how1Title">Unzip and move to Applications</b><span data-i18n="how1Body">A regular app — no installer, no system changes.</span></span></li>
-        <li><span><b data-i18n="how2Title">Click the icon in the menu bar</b><span data-i18n="how2Body">It always says “Demonstration mode” and “Traffic blocking is not active”.</span></span></li>
-        <li><span><b data-i18n="how3Title">Open the demo — ⌘D</b><span data-i18n="how3Body">Simulate a drop, a pause, a network change and device denials — and see what the model decides.</span></span></li>
-        <li><span><b data-i18n="how4Title">Look at diagnostics</b><span data-i18n="how4Body">The event log is saved as JSON only when you click Export.</span></span></li>
-      </ol>
+      <div>
+        <ol class="howto">
+          <li><span><b data-i18n="how1Title">Unzip and move to Applications</b><span data-i18n="how1Body">For the Demo — no system changes at all. For TunnelWhisper / SentinelApp, running from /Applications is required by macOS System Extensions.</span></span></li>
+          <li><span><b data-i18n="how2Title">Click the barrier icon in the menu bar</b><span data-i18n="how2Body">Demo always states “Demonstration mode” and “Traffic blocking is not active”. TunnelWhisper never enables blocking on launch.</span></span></li>
+          <li><span><b data-i18n="how3Title">Open Settings — ⌘,</b><span data-i18n="how3Body">Configure VPN/proxy channels, backup uplink failover, Trusted LAN, Local Servers, AirDrop P2P and device denials.</span></span></li>
+          <li><span><b data-i18n="how4Title">Inspect &amp; export diagnostics</b><span data-i18n="how4Body">The bounded action journal is saved as JSON only when you click Export — with zero packet payloads or passwords.</span></span></li>
+        </ol>
+        <div class="sys-req">
+          <p class="label" data-i18n="sysReqTitle">System requirements</p>
+          <dl class="sys-req-grid">
+            <div><dt data-i18n="sysReqOsK">macOS</dt><dd data-i18n="sysReqOsV">Demo and archived experiment: 26+. Current 0.6.7 (build 35) target: 14+.</dd></div>
+            <div><dt data-i18n="sysReqArchK">Architecture</dt><dd data-i18n="sysReqArchV">Apple Silicon (Intel universal, runtime unverified)</dd></div>
+            <div><dt data-i18n="sysReqDistK">Distribution</dt><dd data-i18n="sysReqDistV">Direct Developer ID + Apple Notarization</dd></div>
+            <div><dt data-i18n="sysReqSipK">System integrity</dt><dd data-i18n="sysReqSipV">Standard macOS — never requires disabling SIP</dd></div>
+          </dl>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ============ FAQ ============ -->
-<section class="sec rule-top" id="faq">
+<!-- ============ 13 — FAQ ============ -->
+<section class="sec sec-defer rule-top" id="faq" aria-labelledby="faq-heading">
   <div class="wrap">
     <div class="sec-head reveal">
-      <p class="sec-num" data-i18n="faqNum">09 — Questions</p>
-      <h2 class="h2" data-i18n="faqTitle">The short version</h2>
+      <p class="sec-num" data-i18n="faqNum">13 — Questions</p>
+      <h2 class="h2" id="faq-heading" data-i18n="faqTitle">The short version</h2>
     </div>
     <div class="faq reveal">
-      <details name="faq" open><summary data-i18n="faqQ1">Does the current version protect against leaks?</summary><p data-i18n="faqA1">No. Version 0.1 demonstrates the logic and verifies the build. Neither the demo nor the experimental build changes routes, DNS, VPN or filtering rules on your Mac. Blocking arrives after the mechanism passes external measurements.</p></details>
-      <details name="faq"><summary data-i18n="faqQ2">How is this different from my VPN’s kill switch?</summary><p data-i18n="faqA2">A built-in kill switch depends on a specific client and goes away with it. Sentinel is designed as a separate utility: you choose the permitted connection, and it makes sure nothing bypasses it — even if you switch clients.</p></details>
-      <details name="faq"><summary data-i18n="faqQ3">Will it work with my VPN?</summary><p data-i18n="faqA3">PureVPN and one more independent client are tested first, plus remote and local proxies (SOCKS5, HTTP CONNECT). “Works with any client” is not promised: every configuration has to be verified.</p></details>
-      <details name="faq"><summary data-i18n="faqQ4">What about my printer, NAS and AirPlay?</summary><p data-i18n="faqA4">On a network you explicitly marked as trusted, local devices are reachable. Individual devices can be denied. On a new or public network, local access is closed until you decide otherwise.</p></details>
-      <details name="faq"><summary data-i18n="faqQ5">Why is the pause only 15 minutes?</summary><p data-i18n="faqA5">So the direct exit can’t be opened “for a minute” and forgotten. The pause ends on its own, and also on network change or restart. One button brings protection back early.</p></details>
-      <details name="faq"><summary data-i18n="faqQ6">Why is there no green on this site?</summary><p data-i18n="faqA6">Because the core idea of the project is that a green checkmark proves nothing. Colours in Sentinel only mean the state of the traffic path: blue is the tunnel, red is a direct exit or a problem, amber is a pause.</p></details>
+      <details name="faq" open><summary data-i18n="faqQ1">Does the current version protect against leaks?</summary><p data-i18n="faqA1">Overall leak protection remains UNPROVEN. The public demo simulates the interface. Build 35 still needs independent two-Mac traffic capture during VPN loss, restart, failover and network changes.</p></details>
+      <details name="faq"><summary data-i18n="faqQ2">How is this different from my VPN’s kill switch?</summary><p data-i18n="faqA2">A built-in kill switch depends on a specific client and goes away with it. Tunnel Whisper is designed as a separate utility: you choose the permitted connection, and it makes sure nothing bypasses it — even if you switch clients.</p></details>
+      <details name="faq"><summary data-i18n="faqQ3">Will it work with my VPN or proxy?</summary><p data-i18n="faqA3">Earlier builds were tested with PureVPN using IKEv2 over IPv4. Acceptance of build 35 with WireGuard, a second independent VPN client and local/remote proxies is pending.</p></details>
+      <details name="faq"><summary data-i18n="faqQ4">What about my printer, NAS, AirDrop and AirPlay?</summary><p data-i18n="faqA4">On a network you explicitly marked as trusted, local devices and Local Servers are reachable and bound to that network’s L2/L3 gateway and interface MACs (so another 192.168.1.0/24 router never inherits trust). AirDrop &amp; Apple P2P (awdl0/llw0) has a separate opt-in toggle restricted to IPv6 link-local traffic, individual devices can be denied with top priority, and LAN DNS 53/853 stays closed.</p></details>
+      <details name="faq"><summary data-i18n="faqQ5">Why is there no temporary pause button?</summary><p data-i18n="faqA5">By design (ADR 0010), protection is strictly binary: Enable or Disable with explicit confirmation. Removing the 15-minute pause eliminates half-open states, while Trusted LAN, Local Servers and opt-in AirDrop cover legitimate local traffic without opening direct internet.</p></details>
+      <details name="faq"><summary data-i18n="faqQ6">Why is there no green on this site?</summary><p data-i18n="faqA6">Because the core idea of the project is that a green checkmark proves nothing. Colours in Tunnel Whisper only mean the state of the traffic path: blue is the tunnel, red is a direct exit or an unconfirmed state, amber is a caution.</p></details>
+      <details name="faq"><summary data-i18n="faqQ7">Does Tunnel Whisper collect telemetry or send data anywhere?</summary><p data-i18n="faqA7">No. The app sends zero analytics, crash reports or GeoIP requests. Proxy passwords live exclusively in macOS Keychain, local OSLog telemetry (TWLog) hashes IDs and redacts raw addresses, and the bounded journal stays local unless you manually export JSON.</p></details>
+      <details name="faq"><summary data-i18n="faqQ8">What if something blocks my internet and the app won’t open?</summary><p data-i18n="faqA8">Open System Settings → Network → VPN &amp; Filters and switch Tunnel Whisper off. macOS stops the filter immediately with zero internet connection required, without touching your VPN client, Wi-Fi, DNS or pf rules.</p></details>
     </div>
   </div>
 </section>
@@ -520,15 +905,19 @@ spctl --assess --type execute -vv "VPN Sentinel Demo.app"</pre>
 
 <footer class="foot">
   <div class="wrap">
-    <span data-i18n="footNote">VPN Sentinel is a working name. An open personal project for macOS.</span>
+    <div class="foot-meta">
+      <span data-i18n="footNote">Tunnel Whisper — an open macOS direct-egress guard.</span>
+      <span class="foot-sub" data-i18n="footSub">0.6.7 (build 35) · macOS 14.0+ · Direct Developer ID Distribution · Zero Telemetry</span>
+    </div>
     <nav aria-label="Links" data-i18n-aria-label="footLabel">
       <a href="https://github.com/dvoineu/VPNSentinel">GitHub</a>
-      <a href="https://github.com/dvoineu/VPNSentinel/issues" data-i18n="footIssues">Issues</a>
       <a href="https://github.com/dvoineu/VPNSentinel/releases" data-i18n="footReleases">Releases</a>
+      <a href="https://github.com/dvoineu/VPNSentinel/issues" data-i18n="footIssues">Issues</a>
+      <a href="https://github.com/dvoineu/VPNSentinel/releases" data-i18n="footChangelog">Changelog</a>
     </nav>
   </div>
 </footer>
 
-<script type="module" src="./js/app.js?v=3"></script>
+<script type="module" src="./js/app.js?v=6"></script>
 </body>
 </html>
