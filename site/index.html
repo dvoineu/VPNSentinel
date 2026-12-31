@@ -55,13 +55,13 @@
       {
         "@type": "SoftwareApplication",
         "@id": "https://dvoineu.github.io/VPNSentinel/#software",
-        "name": "Tunnel Whisper Demo",
-        "operatingSystem": "macOS 26.0+",
+        "name": "Tunnel Whisper",
+        "operatingSystem": "macOS 14.0+",
         "applicationCategory": "SecurityApplication",
-        "softwareVersion": "0.1.0 (1)",
+        "softwareVersion": "0.6.7 (37)",
         "url": "https://dvoineu.github.io/VPNSentinel/",
-        "downloadUrl": "https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/VPN-Sentinel-Demo.zip",
-        "description": "Demonstration build for macOS 26+ of a utility that keeps the direct internet exit closed outside a chosen VPN or proxy. The demo runs on synthetic data and does not block traffic.",
+        "downloadUrl": "https://github.com/dvoineu/VPNSentinel/releases/latest/download/TunnelWhisper.zip",
+        "description": "Universal (arm64 + x86_64) macOS 14+ menu bar utility built on NetworkExtension to keep the direct internet exit closed when your VPN or proxy drops. Wire-level leak protection remains UNPROVEN pending two-Mac acceptance.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       },
       {
@@ -142,7 +142,7 @@
         <p class="lead" data-i18n="heroLead">When a VPN or proxy drops, macOS quietly sends traffic straight out. Tunnel Whisper lives in your menu bar, built to keep that direct exit closed — and to tell you once that the channel is gone.</p>
         <div class="hero-act">
           <div class="hero-cta">
-            <a class="btn btn-ink" href="#try" data-i18n="heroCtaDownload">Download</a>
+            <a class="btn btn-ink" href="https://github.com/dvoineu/VPNSentinel/releases/latest/download/TunnelWhisper.zip" data-i18n="heroCtaDownload">Download</a>
             <a class="btn btn-line" href="#how" data-i18n="heroCtaHow">How it works</a>
             <a class="btn btn-line" href="#whats-new" data-i18n="heroCtaWhatsNew">What’s new in 0.6.7</a>
           </div>
@@ -823,41 +823,43 @@
     <div class="sec-head reveal">
       <p class="sec-num" data-i18n="tryNum">12 — Download &amp; Verify</p>
       <div>
-        <h2 class="h2" data-i18n="tryTitle">Download the demo</h2>
-        <p class="lead" data-i18n="tryLead">The public archives below are historical builds for macOS 26 or later. The current 0.6.7 (build 35) candidate targets macOS 14 or later and is awaiting two-Mac hardware acceptance.</p>
+        <h2 class="h2" data-i18n="tryTitle">Download Tunnel Whisper</h2>
+        <p class="lead" data-i18n="tryLead">Universal binary (Apple Silicon &amp; Intel) for macOS 14.0 Sonoma, macOS 15 Sequoia and later. Signed with Developer ID and Apple notarized.</p>
       </div>
     </div>
     <div class="try reveal">
       <div class="dl-card">
         <div>
-          <p class="label"><span data-i18n="tryCardLabel">Demo</span> <span data-release="label">0.1.0 (1)</span></p>
-          <h3 class="h3 dl-title">Tunnel Whisper Demo</h3>
+          <p class="label"><span data-i18n="tryCardLabel">Pre-release</span> <span data-release="label">0.6.7 (37)</span></p>
+          <h3 class="h3 dl-title">Tunnel Whisper</h3>
         </div>
-        <p class="dl-meta"><span data-i18n="tryMetaOs">Demo requires macOS 26.0+</span><span data-i18n="tryMetaArch">Apple Silicon &amp; Intel</span><span>ZIP</span><span data-i18n="tryMetaSigned">signed &amp; notarized</span></p>
-        <a class="btn btn-ink" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/VPN-Sentinel-Demo.zip" data-release="demo">
+        <p class="dl-meta"><span data-i18n="tryMetaOs">macOS 14.0+ (Sonoma / Sequoia)</span><span data-i18n="tryMetaArch">Apple Silicon &amp; Intel</span><span>ZIP</span><span data-i18n="tryMetaSigned">signed &amp; notarized</span></p>
+        <a class="btn btn-ink" href="https://github.com/dvoineu/VPNSentinel/releases/latest/download/TunnelWhisper.zip" data-release="app">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
-          <span data-i18n="tryDownload">Download the demo</span>
+          <span data-i18n="tryDownload">Download Tunnel Whisper</span>
         </a>
-        <p class="warn-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg><span data-i18n="tryWarn">The demo does not protect against leaks. It shows how the interface and rule model behave.</span></p>
+        <p class="warn-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg><span data-i18n="tryWarn">Wire-level leak protection remains UNPROVEN until external two-Mac hardware acceptance finishes. Move TunnelWhisper.app to /Applications before launching.</span></p>
         <details class="dev">
-          <summary data-i18n="devTitle">Archived NetworkExtension experiment</summary>
+          <summary data-i18n="devTitle">Verification, checksums &amp; archived builds</summary>
           <div class="dev-body">
-            <p data-i18n="devBody">SentinelApp 1.0 (build 1) is the archived pass-through experiment for macOS 26. It does not provide leak protection.</p>
+            <p data-i18n="devBody">Latest release assets (0.6.7 build 37) and historical archives (v0.1.0-build.1, macOS 26.0+):</p>
             <p class="dev-links">
-              <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/VPN-Sentinel-Experiment.zip" data-release="experiment">VPN-Sentinel-Experiment.zip →</a>
-              <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/INSTALL.txt" data-release="install">INSTALL.txt →</a>
-              <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/SHA256SUMS" data-release="checksums">SHA256SUMS →</a>
+              <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.6.7-build.37/INSTALL.txt" data-release="install">INSTALL.txt →</a>
+              <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.6.7-build.37/SHA256SUMS" data-release="checksums">SHA256SUMS →</a>
+              <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/VPN-Sentinel-Demo.zip" data-release="demo">Demo v0.1.0 (macOS 26+) →</a>
+              <a class="link-arrow" href="https://github.com/dvoineu/VPNSentinel/releases/download/v0.1.0-build.1/VPN-Sentinel-Experiment.zip" data-release="experiment">Experiment v0.1.0 (macOS 26+) →</a>
             </p>
             <p data-i18n="devVerify">Verify checksums, code signature and Gatekeeper:</p>
             <div class="code-wrap">
               <button class="copy-btn" id="copy-verify" type="button" data-i18n="copyBtn">Copy</button>
 <pre class="code" tabindex="0"><code id="verify-code">shasum -a 256 -c SHA256SUMS
-codesign --verify --deep --strict --all-architectures SentinelApp.app
-xcrun stapler validate SentinelApp.app
-spctl --assess --type execute --verbose=4 SentinelApp.app</code></pre>
+codesign --verify --deep --strict --all-architectures /Applications/TunnelWhisper.app
+xcrun stapler validate /Applications/TunnelWhisper.app
+spctl --assess --type execute --verbose=4 /Applications/TunnelWhisper.app</code></pre>
             </div>
-            <p class="hash">Demo SHA-256 150192ca7fa601065c6e46b00ae08fee937ccc014157360573c06b396846ebba</p>
-            <p class="hash">Experiment SHA-256 681a17d9767d69a58fac391a7f6604d5f451568c882e1767cfb6d497e79180eb</p>
+            <p class="hash">TunnelWhisper.zip (0.6.7 build 37) SHA-256 5a82d174d3b5feaae57772944b49b486d10bf24b8f42b779ca1c1bc65d5c802a</p>
+            <p class="hash">Demo v0.1.0 SHA-256 150192ca7fa601065c6e46b00ae08fee937ccc014157360573c06b396846ebba</p>
+            <p class="hash">Experiment v0.1.0 SHA-256 681a17d9767d69a58fac391a7f6604d5f451568c882e1767cfb6d497e79180eb</p>
           </div>
         </details>
       </div>
@@ -871,8 +873,8 @@ spctl --assess --type execute --verbose=4 SentinelApp.app</code></pre>
         <div class="sys-req">
           <p class="label" data-i18n="sysReqTitle">System requirements</p>
           <dl class="sys-req-grid">
-            <div><dt data-i18n="sysReqOsK">macOS</dt><dd data-i18n="sysReqOsV">Demo and archived experiment: 26+. Current 0.6.7 (build 35) target: 14+.</dd></div>
-            <div><dt data-i18n="sysReqArchK">Architecture</dt><dd data-i18n="sysReqArchV">Apple Silicon (Intel universal, runtime unverified)</dd></div>
+            <div><dt data-i18n="sysReqOsK">macOS</dt><dd data-i18n="sysReqOsV">14.0+ (Sonoma, Sequoia &amp; later)</dd></div>
+            <div><dt data-i18n="sysReqArchK">Architecture</dt><dd data-i18n="sysReqArchV">Universal (Apple Silicon &amp; Intel)</dd></div>
             <div><dt data-i18n="sysReqDistK">Distribution</dt><dd data-i18n="sysReqDistV">Direct Developer ID + Apple Notarization</dd></div>
             <div><dt data-i18n="sysReqSipK">System integrity</dt><dd data-i18n="sysReqSipV">Standard macOS — never requires disabling SIP</dd></div>
           </dl>
