@@ -12,6 +12,9 @@ SITE_DIR = ROOT / "site"
 PUBLIC_SITE = "https://dvoineu.github.io/VPNSentinel/"
 PUBLIC_REPO = "https://github.com/dvoineu/VPNSentinel"
 RELEASE = PUBLIC_REPO + "/releases/download/v0.1.0-build.1/"
+LATEST_RELEASE = PUBLIC_REPO + "/releases/download/v0.6.7-build.37/"
+LATEST_APP_URL = PUBLIC_REPO + "/releases/latest/download/TunnelWhisper.zip"
+LATEST_APP_SHA = "5a82d174d3b5feaae57772944b49b486d10bf24b8f42b779ca1c1bc65d5c802a"
 DEMO_SHA = "150192ca7fa601065c6e46b00ae08fee937ccc014157360573c06b396846ebba"
 EXPERIMENT_SHA = "681a17d9767d69a58fac391a7f6604d5f451568c882e1767cfb6d497e79180eb"
 
@@ -268,7 +271,7 @@ class VPNSentinelSiteTests(unittest.TestCase):
         self.assertIn('data-i18n-html="statusText"', hero)
         self.assertIn('data-i18n="sceneNote"', html)
         try_section = html.split('id="try"', 1)[1]
-        self.assertLess(try_section.index('data-release="demo"'), try_section.index('data-i18n="tryWarn"'))
+        self.assertLess(try_section.index('data-release="app"'), try_section.index('data-i18n="tryWarn"'))
         dictionary = load_dictionary()
         self.assertIn("UNPROVEN", dictionary["en"]["statusText"])
         self.assertIn("UNPROVEN", dictionary["ru"]["statusText"])
@@ -284,22 +287,20 @@ class VPNSentinelSiteTests(unittest.TestCase):
     def test_download_links_pin_verified_archives(self):
         inspector = page()
         by_kind = {a["data-release"]: a for a in inspector.anchors if "data-release" in a}
-        for kind, filename in {
-            "demo": "VPN-Sentinel-Demo.zip",
-            "experiment": "VPN-Sentinel-Experiment.zip",
-            "install": "INSTALL.txt",
-            "checksums": "SHA256SUMS",
-        }.items():
-            self.assertEqual(by_kind[kind]["href"], RELEASE + filename)
+        self.assertEqual(by_kind["app"]["href"], LATEST_APP_URL)
+        self.assertEqual(by_kind["install"]["href"], LATEST_RELEASE + "INSTALL.txt")
+        self.assertEqual(by_kind["checksums"]["href"], LATEST_RELEASE + "SHA256SUMS")
+        self.assertEqual(by_kind["demo"]["href"], RELEASE + "VPN-Sentinel-Demo.zip")
+        self.assertEqual(by_kind["experiment"]["href"], RELEASE + "VPN-Sentinel-Experiment.zip")
         html = read("index.html")
-        self.assertIn('<span data-release="label">0.1.0 (1)</span>', html)
+        self.assertIn('<span data-release="label">0.6.7 (37)</span>', html)
+        self.assertIn(LATEST_APP_SHA, html)
         self.assertIn(DEMO_SHA, html)
         self.assertIn(EXPERIMENT_SHA, html)
         self.assertNotIn("releases/latest", read("js/app.js"))
-        self.assertIn("SentinelApp 1.0 (build 1)", html)
         graph = json.loads(inspector.json_ld_blocks[0])["@graph"]
         software = next(item for item in graph if item["@type"] == "SoftwareApplication")
-        self.assertEqual(software["downloadUrl"], by_kind["demo"]["href"])
+        self.assertEqual(software["downloadUrl"], by_kind["app"]["href"])
 
     def test_public_project_urls(self):
         inspector = page()
