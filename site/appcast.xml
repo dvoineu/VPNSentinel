@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Tunnel Whisper</title>
+    <link>https://dvoineu.github.io/VPNSentinel/</link>
+    <description>Updates for Tunnel Whisper</description>
+    <language>en</language>
+    <item>
+      <title>Tunnel Whisper 0.6.7 (37)</title>
+      <link>https://github.com/dvoineu/VPNSentinel/releases/tag/v0.6.7-build.37</link>
+      <pubDate>Thu, 31 Dec 2026 15:43:00 GMT</pubDate>
+      <sparkle:version>37</sparkle:version>
+      <sparkle:shortVersionString>0.6.7</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[<ul><li><strong>Universal build (Apple Silicon &amp; Intel):</strong> Works on macOS 14.0 Sonoma, macOS 15 Sequoia (including 15.8.3), and later.</li><li><strong>Signed &amp; Notarized:</strong> Developer ID Application signed and Apple notarized (stapled).</li><li><strong>Status:</strong> Wire-level leak protection remains UNPROVEN until external two-Mac hardware acceptance finishes.</li></ul>]]></description>
+      <description xml:lang="ru"><![CDATA[<ul><li><strong>Универсальная сборка (Apple Silicon и Intel):</strong> работает на macOS 14.0 Sonoma, macOS 15 Sequoia (включая 15.8.3) и новее.</li><li><strong>Подпись и нотаризация:</strong> подписано Developer ID Application и нотаризовано Apple (stapled).</li><li><strong>Статус:</strong> аппаратная защита на проводе остаётся UNPROVEN до завершения двухмашинной приёмки.</li></ul>]]></description>
+      <enclosure url="https://github.com/dvoineu/VPNSentinel/releases/download/v0.6.7-build.37/TunnelWhisper.zip" length="12359719" type="application/octet-stream" sparkle:edSignature="9tG2PWGmn+G2TsdruWmvR5T6+s8IQY/wb1tywXp0jjsDlndNVZigqqQa337lt6W2f3DpHg9jT2u5KCrEO1C3CQ==" />
+    </item>
+  </channel>
+</rss>
