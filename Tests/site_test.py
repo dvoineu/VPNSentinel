@@ -12,9 +12,9 @@ SITE_DIR = ROOT / "site"
 PUBLIC_SITE = "https://dvoineu.github.io/VPNSentinel/"
 PUBLIC_REPO = "https://github.com/dvoineu/VPNSentinel"
 RELEASE = PUBLIC_REPO + "/releases/download/v0.1.0-build.1/"
-LATEST_RELEASE = PUBLIC_REPO + "/releases/download/v0.6.7-build.37/"
+LATEST_RELEASE = PUBLIC_REPO + "/releases/download/v0.6.7-build.38/"
 LATEST_APP_URL = PUBLIC_REPO + "/releases/latest/download/TunnelWhisper.zip"
-LATEST_APP_SHA = "5a82d174d3b5feaae57772944b49b486d10bf24b8f42b779ca1c1bc65d5c802a"
+LATEST_APP_SHA = "18db1a06d39d8ed4b885c7dded2ad7941a687bc1a4f329d10bd1805cac5f63d9"
 DEMO_SHA = "150192ca7fa601065c6e46b00ae08fee937ccc014157360573c06b396846ebba"
 EXPERIMENT_SHA = "681a17d9767d69a58fac391a7f6604d5f451568c882e1767cfb6d497e79180eb"
 
@@ -293,7 +293,7 @@ class VPNSentinelSiteTests(unittest.TestCase):
         self.assertEqual(by_kind["demo"]["href"], RELEASE + "VPN-Sentinel-Demo.zip")
         self.assertEqual(by_kind["experiment"]["href"], RELEASE + "VPN-Sentinel-Experiment.zip")
         html = read("index.html")
-        self.assertIn('<span data-release="label">0.6.7 (37)</span>', html)
+        self.assertIn('<span data-release="label">0.6.7 (38)</span>', html)
         self.assertIn(LATEST_APP_SHA, html)
         self.assertIn(DEMO_SHA, html)
         self.assertIn(EXPERIMENT_SHA, html)
